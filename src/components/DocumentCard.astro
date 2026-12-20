@@ -1,0 +1,120 @@
+---
+import Icon from './Icon.astro';
+import type { CompanyDocument } from '../data/company';
+
+type Props = CompanyDocument;
+const { id, kind, title, issuer, rows, image } = Astro.props;
+---
+<article class="doc-card card card--ribbon" id={id} data-tilt>
+  <header class="doc-card__head">
+    <span class="icon-tile"><Icon name="file-check" size={22} /></span>
+    <div class="doc-card__titles">
+      <p class="doc-card__kind">{kind}</p>
+      <h3>{title}</h3>
+      <p class="doc-card__issuer">{issuer}</p>
+    </div>
+    {image && (
+      <a
+        href={image.src}
+        target="_blank"
+        rel="noopener"
+        class="doc-card__thumb"
+        data-doc-open
+        data-doc-src={image.src}
+        data-doc-alt={image.alt}
+        data-doc-title={title}
+        data-doc-note={image.redacted ?? ''}
+        aria-label={`View document: ${title} (opens the full image)`}
+      >
+        <img src={image.thumb} alt="" width="104" height="138" loading="lazy" decoding="async" />
+        <span class="doc-card__view"><Icon name="zoom-in" size={14} /> View</span>
+      </a>
+    )}
+  </header>
+  <dl>
+    {rows.map((r) => (
+      <div>
+        <dt>{r.label}</dt>
+        <dd>{r.value}</dd>
+      </div>
+    ))}
+  </dl>
+  {image?.redacted && (
+    <p class="doc-card__note"><Icon name="eye-off" size={16} /> {image.redacted}</p>
+  )}
+</article>
+
+<style>
+  .doc-card { padding: var(--space-4); display: flex; flex-direction: column; }
+  .doc-card__head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-2);
+    align-items: flex-start;
+    margin-bottom: var(--space-3);
+  }
+  .doc-card__kind { margin: 0; font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+  h3 { margin: 0.1rem 0 0.2rem; }
+  .doc-card__issuer { margin: 0; font-size: 0.95rem; color: var(--muted); }
+
+  /* Thumbnail: a real preview of the paper, opens the full image */
+  .doc-card__thumb {
+    position: relative;
+    display: block;
+    width: 104px;
+    height: 138px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: white;
+    overflow: hidden;
+    cursor: zoom-in;
+    box-shadow: 0 10px 20px -12px rgba(28, 29, 58, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .doc-card__thumb img { width: 100%; height: 100%; object-fit: contain; object-position: top; display: block; }
+  .doc-card__thumb:hover { transform: translateY(-2px); box-shadow: 0 16px 26px -14px rgba(28, 29, 58, 0.55); }
+  .doc-card__view {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+    background: rgba(28, 29, 58, 0.86);
+  }
+
+  dl { margin: 0; display: grid; gap: 0; }
+  dl div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: var(--space-2);
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+  dt { color: var(--muted); font-size: 0.95rem; }
+  dd { margin: 0; color: var(--navy); font-weight: 500; overflow-wrap: anywhere; }
+  .doc-card__note {
+    display: flex;
+    gap: 0.4rem;
+    align-items: flex-start;
+    margin: var(--space-2) 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .doc-card__note :global(svg) { flex: none; margin-top: 0.15rem; }
+  @media (max-width: 480px) {
+    .doc-card__head { grid-template-columns: 1fr auto; }
+    .doc-card__head .icon-tile { display: none; }
+    .doc-card__thumb { width: 84px; height: 112px; }
+    dl div { grid-template-columns: 1fr; gap: 0.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doc-card__thumb { transition: none; }
+    .doc-card__thumb:hover { transform: none; }
+  }
+</style>

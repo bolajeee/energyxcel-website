@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuoteBand from '../components/QuoteBand.astro';
+import Icon from '../components/Icon.astro';
+import { company, processSteps, audiences } from '../data/company';
+
+// AGO is the only product confirmed so far. Add others here once the client confirms them.
+---
+<Base
+  title="Bulk diesel (AGO) supply and petroleum haulage"
+  description={`Bulk diesel (AGO) delivered by tanker, up to ${company.capacity.perDelivery} per delivery, and haulage of white products under a ${company.permit.issuerShort} permit. Request a quote.`}
+  schema={[
+    {
+      '@type': 'Service',
+      name: 'Bulk diesel (AGO) supply',
+      serviceType: 'Supply of automotive gas oil by tanker',
+      provider: { '@id': `${Astro.site?.toString().replace(/\/$/, '')}/#organization` },
+    },
+    {
+      '@type': 'Service',
+      name: 'Haulage of white petroleum products',
+      serviceType: 'Road haulage of refined petroleum products',
+      provider: { '@id': `${Astro.site?.toString().replace(/\/$/, '')}/#organization` },
+    },
+  ]}
+>
+  <PageHeader
+    title="Products and services"
+    lead="Bulk diesel and refined petroleum products, delivered by tanker and documented on every order."
+  />
+
+  <section class="section" aria-labelledby="ago-title">
+    <div class="container product">
+      <div class="product__head">
+        <span class="icon-tile"><Icon name="fuel" size={24} /></span>
+        <h2 id="ago-title">Automotive gas oil (diesel)</h2>
+      </div>
+      <div class="product__body">
+        <p class="lead">Diesel for generators, plant, trucks and fleets, supplied in bulk and discharged into your tank.</p>
+        <p class="spec">
+          <span class="spec__n num-tabular"><span data-count={company.capacity.perDeliveryLitres}>40,000</span></span>
+          <span class="spec__t">litres in a single delivery</span>
+        </p>
+        <ul class="checks">
+          <li><Icon name="check" /> Quantities quoted in litres, confirmed in writing before dispatch</li>
+          <li><Icon name="check" /> Delivered by tanker to your site</li>
+          <li><Icon name="check" /> Quantity checked at discharge with your team</li>
+          <li><Icon name="check" /> Delivery note and invoice on every order</li>
+        </ul>
+        <p class="note">Prices follow the market and are quoted on the day of your order.</p>
+        <a class="btn btn--primary" href="/contact/?product=ago#quote">Request a diesel quote <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="haulage-title">
+    <div class="container product">
+      <div class="product__head">
+        <span class="icon-tile icon-tile--navy"><Icon name="truck" size={24} /></span>
+        <h2 id="haulage-title">Haulage of white products</h2>
+      </div>
+      <div class="product__body">
+        <p class="lead">Road haulage of refined petroleum products under our {company.permit.issuerShort} permit.</p>
+        <p>
+          Permit {company.permit.number}, category "{company.permit.scope}", valid until {company.permit.expires}.{' '}
+          <a href="/compliance/">See the permit details</a>.
+        </p>
+        <a class="btn btn--primary" href="/contact/?product=haulage#quote">Request a haulage quote <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="other-title">
+    <div class="container product">
+      <div class="product__head">
+        <span class="icon-tile icon-tile--mint"><Icon name="droplet" size={24} /></span>
+        <h2 id="other-title">Other products on request</h2>
+      </div>
+      <div class="product__body">
+        <p class="lead">Need another refined product? Ask us and we will confirm availability for your location before any order.</p>
+        <a class="btn btn--secondary" href="/contact/?product=other#quote">Ask about a product</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="who-title">
+    <div class="container">
+      <div class="section-head"><h2 id="who-title">Who we supply</h2></div>
+      <ul class="audience">
+        {audiences.map((a) => <li class="card" data-tilt><span class="icon-tile icon-tile--navy"><Icon name={a.icon} size={22} /></span> {a.label}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="steps-title">From request to delivery</h2>
+        <p>The same five steps on every order, so your team always knows what comes next.</p>
+      </div>
+      <ol class="steps">
+        {processSteps.map((s, i) => (
+          <li>
+            <span class="steps__n">{i + 1}</span>
+            <div><h3>{s.title}</h3><p>{s.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <QuoteBand />
+</Base>
+
+<style>
+  .product { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--space-6); }
+  .product__head { display: flex; flex-direction: column; gap: var(--space-2); }
+  .checks { list-style: none; margin: var(--space-3) 0; padding: 0; display: grid; gap: 0.75rem; }
+  .checks li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .checks :global(svg) { flex: none; color: var(--violet); margin-top: 0.25rem; }
+  .product__body .btn { margin-top: var(--space-2); }
+  .spec { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-3) 0; padding: var(--space-3); background: var(--tint); border-left: 4px solid var(--violet); border-radius: 0 var(--radius-m) var(--radius-m) 0; }
+  .spec__n { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: var(--navy); }
+  .spec__t { color: var(--muted); }
+  .note { color: var(--muted); font-size: 0.95rem; border-left: 3px solid var(--mint); padding-left: var(--space-2); }
+  .audience { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+  .audience li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); color: var(--navy); font-weight: 500; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-width: 52rem; }
+  .steps li { display: flex; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--line); }
+  .steps__n {
+    flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+    border-radius: 50%; background: linear-gradient(145deg, var(--violet), var(--sky)); color: var(--white); font-weight: 600; font-size: 0.95rem;
+    box-shadow: 0 6px 14px -6px rgba(91, 91, 214, 0.8);
+  }
+  .steps h3 { margin-bottom: 0.25rem; }
+  .steps p { margin: 0; color: var(--muted); }
+  @media (max-width: 860px) {
+    .product { grid-template-columns: 1fr; gap: var(--space-3); }
+    .audience { grid-template-columns: 1fr; }
+  }
+</style>

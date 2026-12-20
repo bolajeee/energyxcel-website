@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="The page you were looking for is not on the EnergyXcel website." noindex>
+  <section class="section">
+    <div class="container nf">
+      <h1>We could not find that page.</h1>
+      <p class="lead">The link may be old or mistyped. Try one of these instead.</p>
+      <div class="nf__links">
+        <a class="btn btn--primary" href="/">Go to the homepage</a>
+        <a class="btn btn--secondary" href="/contact/#quote">Request a quote</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 50vh; }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-4); }
+</style>

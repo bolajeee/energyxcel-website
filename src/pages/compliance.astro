@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import DocumentCard from '../components/DocumentCard.astro';
+import QuoteBand from '../components/QuoteBand.astro';
+import Icon from '../components/Icon.astro';
+import DocViewer from '../components/DocViewer.astro';
+import { company, documents, documentGroups } from '../data/company';
+
+// Document images live in /public/docs and are listed in src/data/company.ts.
+// Only the redacted company-details page of the CAC report is published: the other pages list directors' personal details.
+---
+<Base
+  title="NUPRC permit, CAC and supplier documents"
+  description={`View EnergyXcel's ${company.permit.issuerShort} haulage permit, CAC registration (${company.rc}), Oyo State supplier certificate and a High Court sales order.`}
+>
+  <PageHeader
+    title="Compliance and documents"
+    lead="Our registration, permit and supply documents as issued. Select a document to view it. Procurement teams can request certified copies by email."
+  >
+    <a class="btn btn--primary request" href={`mailto:${company.email}?subject=Document%20request`}>
+      <Icon name="mail" /> Request copies
+    </a>
+  </PageHeader>
+
+  {documentGroups.map((g, i) => (
+    <section class={i % 2 === 0 ? 'section' : 'section section--tint'} aria-labelledby={`group-${g.id}`}>
+      <div class="container">
+        <h2 id={`group-${g.id}`} class="group-title">{g.title}</h2>
+        <div class="docs-grid">
+          {documents.filter((d) => d.group === g.id).map((d) => <DocumentCard {...d} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <DocViewer />
+
+  <QuoteBand title="Checked our papers? Let's talk about your order." />
+</Base>
+
+<style>
+  .request { margin-top: var(--space-4); }
+  .group-title { font-size: var(--step-2); margin-bottom: var(--space-4); }
+  .docs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+  @media (max-width: 860px) {
+    .docs-grid { grid-template-columns: 1fr; gap: var(--space-3); }
+  }
+</style>

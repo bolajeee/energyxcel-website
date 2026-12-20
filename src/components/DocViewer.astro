@@ -1,0 +1,109 @@
+---
+// One shared viewer for every [data-doc-open] button on the page.
+// Native <dialog> + showModal() gives focus trapping, Escape to close and an inert page for free.
+// Each [data-doc-open] is a real link to the full image, so documents still open without JavaScript.
+import Icon from './Icon.astro';
+---
+<dialog class="doc-viewer" data-doc-viewer aria-labelledby="doc-viewer-title">
+  <div class="doc-viewer__bar">
+    <h2 id="doc-viewer-title" class="doc-viewer__title"></h2>
+    <a class="doc-viewer__open" href="#" target="_blank" rel="noopener">Open in new tab</a>
+    <button type="button" class="doc-viewer__close" data-doc-close aria-label="Close document">
+      <Icon name="x" size={22} />
+    </button>
+  </div>
+  <div class="doc-viewer__body">
+    <img class="doc-viewer__img" alt="" />
+  </div>
+  <p class="doc-viewer__note"></p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-doc-viewer]');
+  if (dialog) {
+    const img = dialog.querySelector<HTMLImageElement>('.doc-viewer__img')!;
+    const title = dialog.querySelector<HTMLElement>('.doc-viewer__title')!;
+    const note = dialog.querySelector<HTMLElement>('.doc-viewer__note')!;
+    const openLink = dialog.querySelector<HTMLAnchorElement>('.doc-viewer__open')!;
+    let opener: HTMLElement | null = null;
+
+    document.querySelectorAll<HTMLElement>('[data-doc-open]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        // Let ctrl/cmd/middle click open the image in a new tab as normal
+        const me = e as MouseEvent;
+        if (me.ctrlKey || me.metaKey || me.shiftKey || me.button !== 0) return;
+        e.preventDefault();
+        opener = btn;
+        openLink.href = btn.dataset.docSrc ?? '#';
+        img.src = btn.dataset.docSrc ?? '';
+        img.alt = btn.dataset.docAlt ?? '';
+        title.textContent = btn.dataset.docTitle ?? 'Document';
+        note.textContent = btn.dataset.docNote ?? '';
+        note.hidden = !btn.dataset.docNote;
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-doc-close]')?.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog element itself
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+      opener?.focus();
+    });
+    dialog.addEventListener('toggle', () => {
+      if (dialog.open) document.documentElement.style.overflow = 'hidden';
+    });
+  }
+</script>
+
+<style>
+  .doc-viewer {
+    width: min(1100px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: white;
+    color: var(--text);
+    box-shadow: 0 40px 80px -30px rgba(10, 10, 30, 0.6);
+    overflow: hidden;
+  }
+  .doc-viewer[open] { display: flex; flex-direction: column; }
+  .doc-viewer::backdrop { background: rgba(20, 21, 44, 0.78); }
+  .doc-viewer__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: 0.75rem 0.75rem 0.75rem var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .doc-viewer__title { margin: 0 auto 0 0; font-size: 1.05rem; color: var(--navy); }
+  .doc-viewer__open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .doc-viewer__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .doc-viewer__close:hover { background: var(--tint); }
+  .doc-viewer__body { overflow: auto; background: var(--tint); padding: var(--space-2); }
+  .doc-viewer__img { display: block; width: 100%; touch-action: pan-x pan-y pinch-zoom; height: auto; margin-inline: auto; max-width: 1000px; box-shadow: 0 8px 24px -12px rgba(28, 29, 58, 0.35); }
+  .doc-viewer__note { margin: 0; padding: 0.75rem var(--space-3); font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); }
+</style>

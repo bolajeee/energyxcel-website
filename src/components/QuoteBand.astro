@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import RibbonRise from './RibbonRise.astro';
+import { company } from '../data/company';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Tell us what you need and where.',
+  text = 'Send the product, the litres and the delivery location. We confirm availability, spec and delivery timing with you directly.',
+} = Astro.props;
+---
+<section class="quote-band section--navy" aria-labelledby="quote-band-title">
+  <div class="container quote-band__inner">
+    <div>
+      <h2 id="quote-band-title">{title}</h2>
+      <p>{text}</p>
+    </div>
+    <div class="quote-band__actions">
+      <a class="btn btn--primary" href="/contact/#quote">Request a quote <Icon name="arrow-right" /></a>
+      <a class="btn btn--on-dark" href={company.whatsappHref} target="_blank" rel="noopener"><Icon name="message-circle" /> WhatsApp</a>
+    </div>
+  </div>
+  <RibbonRise ribbon={6} />
+  <div class="ribbon"></div>
+</section>
+
+<style>
+  .quote-band { overflow: hidden; }
+  .quote-band__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem);
+    align-items: start;
+    gap: var(--space-3);
+    padding-block: var(--space-7);
+  }
+  h2 { color: var(--white); max-width: 18ch; }
+  p { max-width: 36rem; margin: 0; font-size: var(--step-1); line-height: 1.55; }
+  .quote-band__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-1); }
+  @media (max-width: 800px) {
+    .quote-band__inner { padding-bottom: 8rem; }
+    .quote-band__inner { grid-template-columns: 1fr; align-items: start; gap: var(--space-4); }
+  }
+</style>

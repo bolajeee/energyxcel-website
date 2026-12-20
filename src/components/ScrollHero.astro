@@ -1,0 +1,238 @@
+---
+import Icon from './Icon.astro';
+import { company } from '../data/company';
+
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Frame sequences are produced by `npm run hero:frames` from the approved clips.
+// Counted at build time so the number can never drift from the files on disk.
+const countFrames = (set: string) => {
+  try {
+    return readdirSync(join(process.cwd(), 'public', 'hero', set)).filter((f) => f.endsWith('.webp')).length;
+  } catch {
+    return 0; // set not generated (e.g. no 1080p clip yet)
+  }
+};
+const DESKTOP_FRAMES = countFrames('desktop');
+const MOBILE_FRAMES = countFrames('mobile');
+const HD_FRAMES = countFrames('desktop-hd');
+---
+<section class="hero" data-frames-desktop={DESKTOP_FRAMES} data-frames-mobile={MOBILE_FRAMES} data-frames-hd={HD_FRAMES} aria-labelledby="hero-title">
+  <div class="hero__stage">
+    <picture class="hero__poster">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="/hero/mobile-poster.webp" />
+      {HD_FRAMES > 0 && <source media="(min-width: 1400px), (min-width: 1000px) and (min-resolution: 1.5dppx)" srcset="/hero/desktop-hd-poster.webp" />}
+      <img
+        src="/hero/desktop-poster.webp"
+        alt="An EnergyXcel tanker parked in a fuel depot yard, ready to leave"
+        width="1280"
+        height="720"
+        fetchpriority="high"
+      />
+    </picture>
+    <canvas class="hero__canvas" aria-hidden="true"></canvas>
+    <div class="hero__haze" aria-hidden="true"></div>
+
+    <div class="container hero__content">
+      <h1 id="hero-title">Diesel and petroleum products, supplied on spec and on time.</h1>
+      <p class="hero__sub">
+        {company.permit.issuerShort}-permitted haulier. Supplier to the High Court, Oyo State Judiciary.
+      </p>
+    </div>
+
+    <!-- Actions sit low on the open yard, clear of the truck -->
+    <div class="container hero__actions">
+      <a class="btn btn--primary" href="/contact/#quote">Request a quote <Icon name="arrow-right" /></a>
+      <a class="btn btn--secondary" href={company.phoneHref}><Icon name="phone" /> {company.phone}</a>
+    </div>
+
+    <p class="hero__end" aria-hidden="true">Next stop: your site.</p>
+    <div class="hero__hint" aria-hidden="true"><span></span>Scroll</div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const canvas = hero?.querySelector<HTMLCanvasElement>('.hero__canvas');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Respect data-saver; the still poster tells the same story
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  if (hero && canvas && !reduceMotion && !saveData) {
+    gsap.registerPlugin(ScrollTrigger);
+    hero.classList.add('is-animated');
+
+    const portrait = window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
+    // Big or high-density screens get the 1080p frames; a 720p frame stretched across them looks soft
+    const hdFrames = Number(hero.dataset.framesHd);
+    const wantsHd = !portrait && hdFrames > 0 && canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
+    const set = portrait ? 'mobile' : wantsHd ? 'desktop-hd' : 'desktop';
+    const total = portrait ? Number(hero.dataset.framesMobile) : wantsHd ? hdFrames : Number(hero.dataset.framesDesktop);
+    const ctx = canvas.getContext('2d')!;
+    const frames: HTMLImageElement[] = [];
+    const state = { frame: 0 };
+    let drawn = -1;
+
+    const src = (i: number) => `/hero/${set}/${String(i + 1).padStart(3, '0')}.webp`;
+
+    // Draw a frame with "object-fit: cover" maths, keeping the truck centred
+    const draw = () => {
+      const i = Math.round(state.frame);
+      // Fall back to the nearest earlier frame that has loaded
+      let img = frames[i];
+      for (let k = i; (!img || !img.complete || !img.naturalWidth) && k >= 0; k--) img = frames[k];
+      if (!img || !img.naturalWidth) return;
+      if (i === drawn && img === frames[drawn]) return;
+      const { width: cw, height: ch } = canvas;
+      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      drawn = i;
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      drawn = -1;
+      draw();
+    };
+
+    // First frame immediately, the rest in order in the background
+    for (let i = 0; i < total; i++) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src(i);
+      if (i === 0) img.onload = () => { hero.classList.add('is-ready'); resize(); };
+      else img.onload = () => { if (Math.round(state.frame) === i) { drawn = -1; draw(); } };
+      frames.push(img);
+    }
+
+    window.addEventListener('resize', resize);
+
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+    });
+    tl.to(state, { frame: total - 1, ease: 'none', duration: 1, onUpdate: draw }, 0)
+      .to('.hero__hint', { autoAlpha: 0, duration: 0.08 }, 0)
+      .fromTo('.hero__end', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.9);
+  }
+</script>
+
+<style>
+  .hero { position: relative; background: #5b8ec2; }
+  /* The tall wrapper gives the scroll distance; the stage sticks while the truck drives off */
+  .hero.is-animated { height: 260vh; }
+
+  .hero__stage {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h));
+    min-height: 560px;
+    max-height: 1000px;
+    overflow: hidden;
+  }
+  .hero__poster img,
+  .hero__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero__canvas { opacity: 0; }
+  .hero.is-ready .hero__canvas { opacity: 1; }
+
+  /* Lightens the sky behind the type so navy text stays above AA contrast */
+  .hero__haze {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 32%, rgba(255, 255, 255, 0) 48%);
+  }
+
+  .hero__content { position: relative; padding-top: clamp(1.5rem, 4.5vh, 3rem); }
+  .hero__content h1 {
+    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
+    max-width: 21ch;
+    margin-bottom: 0.6rem;
+  }
+  .hero__sub {
+    max-width: 48rem;
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--navy);
+    font-weight: 500;
+  }
+  .hero__actions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(5.5rem, 12vh, 7.5rem); /* clear of the credentials card that overlaps the hero */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__end {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 14%;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    background: var(--white);
+    border-radius: var(--radius-s);
+    color: var(--navy);
+    font-weight: 600;
+    font-size: var(--step-1);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .hero__hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--white);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .hero__hint span {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(var(--white), transparent);
+  }
+  .hero.is-animated .hero__hint { display: flex; }
+
+  /* Wide desktop: keep the headline in the sky and out of the truck */
+  @media (min-width: 1100px) {
+    .hero__content h1 { max-width: 18ch; }
+  }
+
+  @media (max-width: 767px) {
+    .hero.is-animated { height: 230vh; }
+    .hero__content { padding-top: 1.25rem; }
+    .hero__content h1 { font-size: 1.9rem; max-width: 16ch; }
+    .hero__sub { font-size: 0.98rem; max-width: 22rem; }
+    .hero__haze {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.45) 30%, rgba(255, 255, 255, 0) 42%);
+    }
+    /* Leave room for the floating WhatsApp button */
+    .hero__actions { bottom: 5.25rem; }
+    .hero__actions .btn { flex: 1 1 100%; }
+    .hero__hint { display: none !important; }
+    .hero__end { left: var(--gutter); right: auto; top: 46%; bottom: auto; }
+  }
+</style>

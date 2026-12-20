@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuoteBand from '../components/QuoteBand.astro';
+import Icon from '../components/Icon.astro';
+import { company, audiences } from '../data/company';
+
+// DRAFT COPY: the directors should confirm or rewrite the "Who we are" text before launch.
+const principles = [
+  {
+    icon: 'file-check',
+    title: 'Papers first',
+    text: `We operate under a ${company.permit.issuerShort} haulage permit and a CAC-registered company, and we show both to any buyer who asks.`,
+  },
+  {
+    icon: 'message-circle',
+    title: 'Straight answers',
+    text: 'You get one contact, a written confirmation of what is coming and when, and a call if anything changes on the road.',
+  },
+  {
+    icon: 'shield-check',
+    title: 'Safe delivery',
+    text: 'Tankers are loaded, driven and discharged with safety as the first check, at the depot and at your site.',
+  },
+];
+---
+<Base
+  title="About us"
+  description={`${company.name} supplies diesel and hauls refined petroleum products from Lagos. ${company.permit.issuerShort} permitted, up to ${company.capacity.perDelivery} per delivery, supplies the High Court of Oyo State.`}
+>
+  <PageHeader
+    title="Petroleum supply that buyers can check."
+    lead="EnergyXcel Limited supplies and hauls diesel and refined petroleum products for institutions and businesses, from our office in Yaba, Lagos."
+  />
+
+  <section class="section">
+    <div class="container about">
+      <h2>Who we are</h2>
+      <div class="about__text">
+        <p class="lead">
+          EnergyXcel was set up to give public institutions and businesses a fuel supplier that runs on clear
+          documents and clear communication.
+        </p>
+        <p>
+          We are registered with the Corporate Affairs Commission ({company.rc}) and hold a
+          {' '}{company.permit.issuerShort} permit for the haulage of white products. We are registered with the
+          Oyo State Government, and the {company.reference.client} is among the clients we supply.
+        </p>
+        <p>
+          Every order is confirmed in writing before a tanker leaves, and every delivery ends with a delivery note
+          and invoice your finance team can file.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="capacity-title">
+    <div class="container capacity">
+      <div>
+        <h2 id="capacity-title">What we can deliver</h2>
+        <p class="capacity__figure num-tabular"><span data-count={company.capacity.perDeliveryLitres}>40,000</span><span> litres</span></p>
+        <p class="muted">in a single delivery. Tell us your quantity and we confirm timing in writing.</p>
+      </div>
+      <dl class="where__list">
+        <div>
+          <dt><Icon name="truck" /> Delivery</dt>
+          <dd>Bulk tanker delivery of diesel (AGO) straight into your tank, with the quantity checked at discharge.</dd>
+        </div>
+        <div>
+          <dt><Icon name="building-2" /> Who we supply</dt>
+          <dd>{audiences.map((a) => a.label.toLowerCase()).join('; ')}.</dd>
+        </div>
+        <div>
+          <dt><Icon name="file-check" /> Paperwork</dt>
+          <dd>Written confirmation before dispatch, then a delivery note and invoice on every order.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="principles-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="principles-title">How we work</h2>
+      </div>
+      <ul class="principles">
+        {principles.map((p) => (
+          <li>
+            <span class="icon-tile"><Icon name={p.icon} size={22} /></span>
+            <div><h3>{p.title}</h3><p>{p.text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="where-title">
+    <div class="container where">
+      <div>
+        <h2 id="where-title">Where we work</h2>
+        <p class="muted">
+          Our registered office is in Lagos and we supply clients in Oyo State. Tell us your delivery location and
+          we will confirm what we can do.
+        </p>
+      </div>
+      <dl class="where__list">
+        <div>
+          <dt><Icon name="map-pin" /> Registered office</dt>
+          <dd>{company.address.line1}, {company.address.line2}</dd>
+        </div>
+        <div>
+          <dt><Icon name="landmark" /> Oyo State</dt>
+          <dd>Registered with the Oyo State Government. Supplier to the High Court, Ibadan.</dd>
+        </div>
+        <div>
+          <dt><Icon name="truck" /> Other states</dt>
+          <dd>On request, depending on product and volume.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <QuoteBand />
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-6); }
+  .about__text p:last-child { margin-bottom: 0; }
+  .principles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0; max-width: 52rem; }
+  /* A list, not a row of identical cards */
+  .principles li { display: flex; gap: var(--space-3); padding-block: var(--space-4); border-top: 1px solid var(--line); }
+  .principles h3 { margin-bottom: 0.3rem; }
+  .principles p { color: var(--muted); margin: 0; }
+  .capacity { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-6); }
+  .capacity__figure { margin: var(--space-2) 0; font-size: clamp(3rem, 2rem + 4vw, 4.5rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: var(--navy); }
+  .capacity__figure > span:last-child { font-size: var(--step-1); letter-spacing: 0; color: var(--muted); font-weight: 500; }
+  .where { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-6); }
+  .where__list { margin: 0; }
+  .where__list div { padding-block: var(--space-3); border-top: 1px solid var(--line); }
+  .where__list div:last-child { border-bottom: 1px solid var(--line); }
+  dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--navy); }
+  dt :global(svg) { color: var(--violet); }
+  dd { margin: 0.3rem 0 0 1.75rem; }
+  @media (max-width: 860px) {
+    .about, .where, .capacity { grid-template-columns: 1fr; gap: var(--space-3); }
+    .principles { gap: 0; }
+  }
+</style>

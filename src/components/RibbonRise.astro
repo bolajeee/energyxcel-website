@@ -1,0 +1,82 @@
+---
+// Three bands that peel up off the tri-colour ribbon: violet from the violet third,
+// sky from the sky third, mint from the mint third. Each starts as the ribbon itself
+// (same colour, same thickness, tucked under it so there is no seam), swells as it
+// rises and fades into the background.
+// Place inside a positioned section whose last child is the .ribbon.
+interface Props {
+  ribbon?: number; // ribbon height in px
+  class?: string;
+}
+const { ribbon = 6, class: className } = Astro.props;
+const id = `rr${Math.random().toString(36).slice(2, 8)}`;
+
+// viewBox is 1000 wide (stretched to the section) and 240 tall in real pixels,
+// so band thickness stays true. y = 240 is the bottom of the ribbon.
+const B = 240;
+const T = B - ribbon; // top edge of the ribbon
+const bands = [
+  { colour: '#5B5BD6', d: `M40 ${T} C 420 ${T} 700 150 1000 18 L 1000 44 C 730 174 470 ${B} 300 ${B} L 40 ${B} Z` },
+  { colour: '#6FA6EA', d: `M370 ${T} C 620 ${T} 830 178 1000 96 L 1000 118 C 845 198 690 ${B} 580 ${B} L 370 ${B} Z` },
+  { colour: '#8ED8B6', d: `M700 ${T} C 840 ${T} 935 214 1000 166 L 1000 184 C 945 228 885 ${B} 840 ${B} L 700 ${B} Z` },
+];
+---
+<svg class:list={['ribbon-rise', className]} viewBox={`0 0 1000 ${B}`} preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    {bands.map((b, i) => (
+      <linearGradient id={`${id}-${i}`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color={b.colour} stop-opacity="1" />
+        <stop offset="0.5" stop-color={b.colour} stop-opacity="0.85" />
+        <stop offset="1" stop-color={b.colour} stop-opacity="0.06" />
+      </linearGradient>
+    ))}
+    <!-- Where the shine may show: the bands, fading out as they do -->
+    <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="0.6" stop-color="#fff" stop-opacity="0.85" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0.3" />
+    </linearGradient>
+    <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height={B}>
+      {bands.map((b) => <path d={b.d} fill={`url(#${id}-fade)`} />)}
+    </mask>
+    <linearGradient id={`${id}-shine`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.85" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  {bands.map((b, i) => <path d={b.d} fill={`url(#${id}-${i})`} />)}
+  <!-- The same light that crosses the ribbon, travelling up the bands in step with it -->
+  <g mask={`url(#${id}-mask)`} class="ribbon-rise__shine">
+    <rect x="0" y="0" width="220" height={B} fill={`url(#${id}-shine)`} />
+  </g>
+</svg>
+
+<style>
+  /* Behind the ribbon (which paints on top), flush with the ribbon's bottom edge */
+  .ribbon-rise {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 240px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* Same duration and easing as .ribbon::after so both lights move together */
+  .ribbon-rise__shine rect {
+    transform: translateX(-264px);
+    animation: rise-shine 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  @keyframes rise-shine {
+    0% { transform: translateX(-264px); }
+    55%, 100% { transform: translateX(1232px); }
+  }
+  @media (max-width: 720px) {
+    .ribbon-rise { height: 170px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon-rise__shine { display: none; }
+  }
+</style>

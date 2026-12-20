@@ -1,0 +1,160 @@
+---
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import font400 from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
+import font500 from '@fontsource/poppins/files/poppins-latin-500-normal.woff2?url';
+import font600 from '@fontsource/poppins/files/poppins-latin-600-normal.woff2?url';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { company, nav } from '../data/company';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Extra schema.org nodes for this page, added to the page's JSON-LD graph */
+  schema?: Record<string, unknown>[];
+}
+const { title, description, noindex = false, schema = [] } = Astro.props;
+const isHome = Astro.url.pathname === '/';
+const fullTitle = isHome ? `${company.name} | ${title}` : `${title} | ${company.shortName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const site = Astro.site!.toString().replace(/\/$/, '');
+const ogImage = `${site}/og.jpg`;
+
+// Breadcrumbs for inner pages, built from the nav labels so they cannot drift
+const crumb = nav.find((n) => n.href === (Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`));
+const breadcrumb = crumb && {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: crumb.label, item: `${site}${crumb.href}` },
+  ],
+};
+
+const graph = [
+  {
+    '@type': 'Organization',
+    '@id': `${site}/#organization`,
+    name: company.name,
+    legalName: company.name,
+    url: `${site}/`,
+    logo: `${site}/brand/logo.svg`,
+    email: company.email,
+    telephone: company.phone,
+    foundingDate: '2023-12-15',
+    identifier: { '@type': 'PropertyValue', name: 'CAC registration number', value: company.rc },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: company.address.line1,
+      addressLocality: 'Yaba, Lagos',
+      addressRegion: 'Lagos State',
+      addressCountry: 'NG',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      telephone: company.phone,
+      email: company.email,
+      availableLanguage: 'English',
+    },
+  },
+  { '@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: company.name, publisher: { '@id': `${site}/#organization` }, inLanguage: 'en-NG' },
+  ...(breadcrumb ? [breadcrumb] : []),
+  ...schema,
+];
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
+---
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#1c1d3a" />
+    <link rel="preload" as="font" type="font/woff2" href={font400} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={font500} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={font600} crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:locale" content="en_NG" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An EnergyXcel fuel tanker" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppButton />
+    <script>
+      import '../scripts/tilt.ts';
+    </script>
+    <!-- Inline on purpose: it must run before first paint so revealed blocks never flash visible, then hide. -->
+    <script is:inline>
+      (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !('IntersectionObserver' in window)) return;
+        var sel = [
+          '.section-head', '.supply__intro', '.supply__list > li', '.process > li', '.principles > li',
+          '.audience > li', '.docs-grid > *', '.where__list > div', '.commit__list > li', '.reference__grid > *',
+          '.product__head', '.product__body', '.creds__list', '.capacity > *', '.group-title', '.quote-form', '.contact-side',
+          '.quote-band__inner > *'
+        ].join(',');
+        try {
+          var els = document.querySelectorAll('main ' + sel);
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              var el = e.target;
+              io.unobserve(el);
+              el.classList.add('is-in');
+              // Hand transitions back to the element (cards have their own hover and tilt) once the reveal is over
+              setTimeout(function () { el.removeAttribute('data-reveal'); el.style.removeProperty('--rd'); }, 1400);
+              el.querySelectorAll('[data-count]').forEach(countUp);
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+          els.forEach(function (el) {
+            var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+            el.style.setProperty('--rd', Math.min(i, 5) * 80 + 'ms');
+            el.setAttribute('data-reveal', '');
+            io.observe(el);
+          });
+          document.documentElement.classList.add('js-reveal');
+        } catch (err) {
+          document.querySelectorAll('[data-reveal]').forEach(function (el) { el.removeAttribute('data-reveal'); });
+        }
+        function countUp(el) {
+          var end = Number(el.getAttribute('data-count'));
+          if (!end) return;
+          var t0 = performance.now(), dur = 1300;
+          (function tick(now) {
+            var p = Math.min((now - t0) / dur, 1);
+            var eased = 1 - Math.pow(1 - p, 4);
+            el.textContent = Math.round(end * eased).toLocaleString('en-US');
+            if (p < 1) requestAnimationFrame(tick);
+          })(t0);
+        }
+      })();
+    </script>
+  </body>
+</html>
