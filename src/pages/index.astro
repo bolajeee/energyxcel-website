@@ -2,17 +2,9 @@
 import Base from '../layouts/Base.astro';
 import ScrollHero from '../components/ScrollHero.astro';
 import Icon from '../components/Icon.astro';
-import DocumentCard from '../components/DocumentCard.astro';
 import QuoteBand from '../components/QuoteBand.astro';
-import DocViewer from '../components/DocViewer.astro';
-import { company, documents, processSteps, commitments } from '../data/company';
+import { company, commitments } from '../data/company';
 
-const credentials = [
-  { icon: 'building-2', label: 'Registered company', value: company.rc },
-  { icon: 'shield-check', label: `${company.permit.issuerShort} haulage permit`, value: `Valid to ${company.permit.expires}` },
-  { icon: 'landmark', label: 'Oyo State', value: `Registered supplier, category ${company.oyo.category}` },
-  { icon: 'scale', label: 'Reference client', value: 'High Court, Oyo State Judiciary' },
-];
 ---
 <Base
   title="Diesel and petroleum products supply in Nigeria"
@@ -20,31 +12,14 @@ const credentials = [
 >
   <ScrollHero />
 
-  <!-- Proof first: the credentials a buyer checks before calling -->
-  <section class="creds" aria-label="Registration and approvals">
-    <div class="container">
-      <ul class="creds__list card card--ribbon">
-        {credentials.map((c) => (
-          <li>
-            <span class="icon-tile"><Icon name={c.icon} size={22} /></span>
-            <div>
-              <span class="creds__label">{c.label}</span>
-              <span class="creds__value">{c.value}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <!-- Reference client -->
   <section class="section reference" aria-labelledby="ref-title">
     <div class="container reference__grid">
       <div>
-        <h2 id="ref-title">Trusted to supply the High Court of Oyo State.</h2>
+        <h2 id="ref-title">Proof you can check.</h2>
         <p class="lead">
           The {company.reference.client} in {company.reference.place} orders its diesel from EnergyXcel.
-          Institutions choose suppliers they can check, so our registration and permit are open to inspection.
+          We are registered with the Oyo State Government and hold a {company.permit.issuerShort} haulage permit.
         </p>
         <a href="/compliance/" class="text-link">See our registration and permit <Icon name="arrow-right" size={18} /></a>
       </div>
@@ -54,6 +29,21 @@ const credentials = [
         <figcaption>of AGO delivered to the High Court of Justice, Ibadan, in a single order.</figcaption>
         <p class="reference__capacity">We can supply up to <strong>{company.capacity.perDelivery}</strong> in one delivery.</p>
       </figure>
+    </div>
+  </section>
+
+  <!-- Commitments -->
+  <section class="section section--navy commit" aria-labelledby="commit-title">
+    <div class="container commit__layout">
+      <h2 id="commit-title">Three promises on every order.</h2>
+      <ul class="commit__list">
+        {commitments.map((c) => (
+          <li>
+            <p class="commit__title">{c.title}</p>
+            <p>{c.text}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -94,81 +84,10 @@ const credentials = [
     </div>
   </section>
 
-  <!-- How an order works -->
-  <section class="section" aria-labelledby="process-title">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="process-title">How an order works</h2>
-        <p>Five steps from your request to the paperwork in your file.</p>
-      </div>
-      <ol class="process">
-        {processSteps.map((s) => (
-          <li>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- Commitments -->
-  <section class="section section--navy commit" aria-labelledby="commit-title">
-    <div class="container commit__layout">
-      <h2 id="commit-title">Three promises on every order.</h2>
-      <ul class="commit__list">
-        {commitments.map((c) => (
-          <li>
-            <p class="commit__title">{c.title}</p>
-            <p>{c.text}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- Documents -->
-  <section class="section section--tint" aria-labelledby="docs-title">
-    <div class="container">
-      <div class="section-head docs-head">
-        <div>
-          <h2 id="docs-title">Check our papers before you order.</h2>
-          <p>Our haulage permit and Oyo State supplier certificate, as issued. Select a document to view it.</p>
-        </div>
-        <a class="btn btn--secondary" href="/compliance/">All {documents.length} documents</a>
-      </div>
-      <div class="docs-grid">
-        {documents.filter((d) => d.featured).map((d) => <DocumentCard {...d} />)}
-      </div>
-    </div>
-  </section>
-
-  <DocViewer />
-
   <QuoteBand />
 </Base>
 
 <style>
-  /* Credentials strip: a raised card that overlaps the end of the hero */
-  .creds { position: relative; z-index: 2; margin-top: -3.5rem; }
-  .creds__list {
-    list-style: none;
-    margin: 0;
-    padding: 0 var(--space-2);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    box-shadow: 0 1px 2px rgba(28, 29, 58, 0.06), 0 30px 60px -24px rgba(28, 29, 58, 0.35);
-  }
-  .creds__list li {
-    display: flex;
-    gap: 0.85rem;
-    align-items: center;
-    padding: var(--space-4) var(--space-3);
-  }
-  .creds__list li + li { border-left: 1px solid var(--line); }
-  .creds__label { display: block; font-size: 0.875rem; color: var(--muted); line-height: 1.4; }
-  .creds__value { display: block; color: var(--navy); font-weight: 600; line-height: 1.35; margin-top: 0.15rem; }
-
   /* Reference */
   .reference__grid {
     display: grid;
@@ -218,54 +137,6 @@ const credentials = [
   .supply__list h3 { margin-bottom: 0.3rem; }
   .supply__list p { color: var(--text); margin: 0; }
 
-  /* Process */
-  .process {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    counter-reset: step;
-  }
-  .process li {
-    counter-increment: step;
-    position: relative;
-    padding: 3.25rem var(--space-3) 0 0;
-  }
-  .process li::before {
-    content: counter(step);
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: linear-gradient(145deg, var(--violet), var(--sky));
-    box-shadow: 0 6px 14px -6px rgba(91, 91, 214, 0.8);
-    color: var(--white);
-    font-weight: 600;
-    font-size: 0.95rem;
-    z-index: 1;
-  }
-  .process li::after {
-    content: '';
-    position: absolute;
-    top: 1.125rem;
-    left: 2.25rem;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--sky), var(--line));
-  }
-  .process li:last-child::after { display: none; }
-  /* The connecting line draws itself as the steps come into view */
-  .process li::after { transform-origin: left; transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.3s; }
-  @media (min-width: 1001px) {
-    :global(html.js-reveal) .process li:not(.is-in)::after { transform: scaleX(0); }
-  }
-  .process p { color: var(--muted); font-size: 0.975rem; }
-
   /* Commitments */
   .commit__layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-6); align-items: start; }
   .commit__layout h2 { max-width: 12ch; }
@@ -288,32 +159,10 @@ const credentials = [
   .commit__list li:nth-child(3) .commit__title { color: var(--mint); }
   .commit__list p:last-child { margin: 0; }
 
-  /* Documents */
-  .docs-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); max-width: none; }
-  .docs-head > div { max-width: 40rem; }
-  .docs-head p { margin-bottom: 0; }
-  .docs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-
-  @media (max-width: 1000px) {
-    .creds__list { grid-template-columns: 1fr 1fr; }
-    .creds__list li:nth-child(3) { border-left: 0; }
-    .creds__list li:nth-child(n + 3) { border-top: 1px solid var(--line); }
-    .process { grid-template-columns: 1fr; gap: 0; }
-    .process li { padding: 0 0 var(--space-4) 3.5rem; }
-    .process li::after { top: 2.25rem; bottom: 0; left: 1.075rem; right: auto; width: 2px; height: auto; }
-  }
   @media (max-width: 860px) {
     .reference__grid,
     .supply { grid-template-columns: 1fr; gap: var(--space-4); }
     .commit__layout { grid-template-columns: 1fr; gap: var(--space-3); }
     .commit__list li { grid-template-columns: 1fr; gap: 0.25rem; }
-    .docs-head { flex-direction: column; align-items: flex-start; }
-    .docs-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .creds { margin-top: -2rem; }
-    .creds__list { grid-template-columns: 1fr; }
-    .creds__list li { padding: var(--space-3) var(--space-1); border-left: 0 !important; }
-    .creds__list li + li { border-top: 1px solid var(--line); }
   }
 </style>
