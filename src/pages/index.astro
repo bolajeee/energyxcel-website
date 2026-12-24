@@ -15,6 +15,11 @@ import { company, commitments } from '../data/company';
   <!-- Reference client -->
   <section class="section reference" aria-labelledby="ref-title">
     <div class="container reference__grid">
+      <figure class="reference__figure">
+        <p class="reference__number num-tabular"><span class="reference__count" data-count="10000">10,000</span><span class="reference__unit"> litres</span></p>
+        <div class="ribbon reference__ribbon"></div>
+        <figcaption>of AGO delivered to the High Court of Justice, Ibadan, in a single order. We can supply up to <strong>{company.capacity.perDelivery}</strong> in one delivery.</figcaption>
+      </figure>
       <div>
         <h2 id="ref-title">Proof you can check.</h2>
         <p class="lead">
@@ -23,12 +28,6 @@ import { company, commitments } from '../data/company';
         </p>
         <a href="/compliance/" class="text-link">See our registration and permit <Icon name="arrow-right" size={18} /></a>
       </div>
-      <figure class="reference__figure card" data-tilt>
-        <p class="reference__number num-tabular"><span class="reference__count" data-count="10000">10,000</span><span> litres</span></p>
-        <div class="ribbon reference__ribbon"></div>
-        <figcaption>of AGO delivered to the High Court of Justice, Ibadan, in a single order.</figcaption>
-        <p class="reference__capacity">We can supply up to <strong>{company.capacity.perDelivery}</strong> in one delivery.</p>
-      </figure>
     </div>
   </section>
 
@@ -88,42 +87,27 @@ import { company, commitments } from '../data/company';
 </Base>
 
 <style>
-  /* Reference */
-  .reference__grid {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    gap: var(--space-6);
-    align-items: center;
-  }
+  /* Reference: the delivered volume is the one loud thing on the page */
+  .reference__grid { display: grid; gap: var(--space-6); }
   .reference h2 { max-width: 16ch; }
-  .text-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-weight: 500;
-    margin-top: var(--space-2);
-  }
-  .reference__figure {
-    margin: 0;
-    padding: var(--space-5) var(--space-4) var(--space-4);
-    overflow: hidden;
-  }
-  .reference__ribbon { margin: var(--space-3) 0 0; width: 120px; height: 4px; border-radius: 2px; }
+  .text-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 500; margin-top: var(--space-2); }
+  .reference__figure { margin: 0; }
   .reference__number {
     margin: 0;
-    font-size: clamp(3.25rem, 2rem + 5vw, 5.5rem);
+    font-size: clamp(5rem, 1rem + 18vw, 15rem);
     font-weight: 600;
-    line-height: 1;
+    line-height: 0.9;
     letter-spacing: -0.04em;
-    background: linear-gradient(120deg, var(--navy) 30%, var(--violet) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--navy);
   }
-  .reference__number > span:last-child { font-size: 0.35em; letter-spacing: -0.01em; font-weight: 500; }
-  .reference__capacity { margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line); color: var(--text); }
-  .reference__capacity strong { color: var(--navy); font-weight: 600; }
-  .reference__figure figcaption { margin-top: var(--space-2); color: var(--text); max-width: 22rem; }
+  .reference__unit { font-size: 0.25em; letter-spacing: -0.01em; font-weight: 500; }
+  @media (max-width: 560px) {
+    .reference__number { font-size: 29vw; }
+    .reference__unit { display: block; margin-top: var(--space-2); }
+  }
+  .reference__ribbon { margin-top: var(--space-4); height: 10px; }
+  .reference__figure figcaption { margin-top: var(--space-3); max-width: 34rem; font-size: var(--step-1); color: var(--text); }
+  .reference__figure strong { color: var(--navy); font-weight: 600; }
 
   /* Supply */
   .supply { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--space-6); }
@@ -160,7 +144,6 @@ import { company, commitments } from '../data/company';
   .commit__list p:last-child { margin: 0; }
 
   @media (max-width: 860px) {
-    .reference__grid,
     .supply { grid-template-columns: 1fr; gap: var(--space-4); }
     .commit__layout { grid-template-columns: 1fr; gap: var(--space-3); }
     .commit__list li { grid-template-columns: 1fr; gap: 0.25rem; }
