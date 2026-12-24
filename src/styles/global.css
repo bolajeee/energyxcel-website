@@ -301,6 +301,7 @@ a:hover { color: var(--navy); }
 
 /* The page sits above the footer so the footer can be revealed from underneath */
 #main {
+  overflow-x: clip;
   position: relative;
   z-index: 1;
   background: var(--white);
@@ -321,6 +322,19 @@ a:hover { color: var(--navy); }
 }
 [data-reveal] {
   transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rd, 0ms), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rd, 0ms);
+}
+
+@keyframes rise { from { transform: translateY(20px); } }
+@keyframes fade-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-28px); } }
+
+/* Blocks that sit side by side or in a list arrive from the side */
+@media (prefers-reduced-motion: no-preference) {
+  .commit__list > li[data-reveal]:not(.is-in) { transform: translateX(-32px); }
+  .supply__list > li[data-reveal]:not(.is-in),
+  .reference__figure[data-reveal]:not(.is-in) { transform: translateX(32px); }
+  .quote-band__actions.is-in .btn { animation: slide-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards; }
+  .quote-band__actions.is-in .btn + .btn { animation-delay: 0.37s; }
 }
 
 /* Buttons respond to the pointer */
