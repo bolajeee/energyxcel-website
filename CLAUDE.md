@@ -83,7 +83,9 @@ The logo is flat overlapping planes in violet, sky and mint. Depth comes from th
 
 ## Security and delivery
 - Static first. Add a server route only when a requirement proves it.
-- Send HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a restrictive `Permissions-Policy`. Roll out a CSP in Report-Only first; inline scripts may need hashes.
+- Headers live in `vercel.json`: HSTS (2 years, no includeSubDomains or preload until the owner confirms every subdomain is HTTPS), nosniff, referrer policy, a restrictive Permissions-Policy, Cross-Origin-Opener-Policy, X-Frame-Options and a `frame-ancestors` policy.
+- The Content Security Policy comes from Astro (`security.csp` in `astro.config.mjs`), written into each page as a meta tag with hashes, and it is enforced. A meta tag cannot be Report-Only, so it was verified instead: all seven pages load with no violations and the hero, reveal, counters, form and map work. Hand-written `is:inline` scripts are hashed from source by the config, so editing one needs no extra step.
+- Any new outside origin (a font, script, map, analytics) must be added to the directives in `astro.config.mjs` with a stated reason, then re-run the all-pages console check. No inline event handlers or `style=` attributes in markup; no `unsafe-inline`.
 - Commit the lockfile, install with `npm ci` in CI, run `npm audit`. No secrets in the repo.
 - If a form handler is added: validate input on the server, rate-limit it, and add spam protection.
 
