@@ -96,6 +96,11 @@ const year = new Date().getFullYear();
   a { color: var(--on-dark-muted); text-decoration: none; }
   a:hover { color: var(--white); text-decoration: underline; }
   .permit-no { font-size: 0.85rem; word-break: break-all; }
+  /* Touch screens and phones: every link is at least 44px tall */
+  @media (pointer: coarse), (max-width: 900px) {
+    ul { gap: 0; }
+    ul a, .site-footer__base a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
   .site-footer__base {
     border-top: 1px solid rgba(255, 255, 255, 0.12);
     padding-block: var(--space-3);

@@ -20,7 +20,7 @@ Audience: procurement officers at institutions and businesses. Job of the site: 
 - Surfaces: white, `--tint` #F6F7FB (cloud) and `--tint-mint` #EAF7F0 (soft panels). Navy for dark sections. Text: `--navy` #1C1D3A headings, `--text` #2E3050 body, `--muted` #5E6180.
 - Accent: `--violet` #5B5BD6 for primary buttons and links. `--violet-soft` #8C8FF2 for violet on dark only.
 - `--sky` #6FA6EA is the secondary accent and `--mint` #8ED8B6 the highlight, per the brand sheet. Use them as flat colour, one at a time: proof and status marks, chart-like figures, borders, underlines, small badges, icon tiles, the ribbon and the three promise colours. Never as text on white (contrast), and never both inside one small element except the ribbon.
-- The violet to sky to mint gradient is the client's brand, not a generic AI gradient. Use it only as the ribbon device. No other gradients on text or backgrounds, except the hero haze and icon tiles.
+- The violet to sky to mint gradient is the client's brand, not a generic AI gradient. Use it only as the ribbon device. No other gradients on text or backgrounds, except the hero haze, icon tiles and the soft pointer light on hovered cards.
 - Type: Poppins only (400, 500, 600). Body 17px minimum. Headings 600, tight tracking.
 - Spacing: the `--space-*` scale (8px base). Radius 6px controls, 10px cards, 12px icon tiles. Nothing rounder.
 - Icons: Lucide via `Icon.astro`, one colour or inside an icon tile. No emoji, no sparkle icons.
@@ -33,7 +33,9 @@ The logo is flat overlapping planes in violet, sky and mint. Depth comes from th
 - Navy sections: flat navy with soft violet and sky as accents on dark. A faint grid or grain is allowed only if it does not lower text contrast; no radial washes.
 - Photography and documents add depth: real photos with a navy overlay of at most 60% for text; document images in a tinted frame with the raised shadow.
 - Motion depth stays subtle: parallax or card tilt only under the motion rules, never on text blocks.
-- The gradient rule above is unchanged. A flat colour layer is the first choice; a gradient is not a depth tool.
+- Hovered cards that tilt get a soft violet light that follows the mouse (violet-soft at about 14%, hover only). Mouse users only, switched off for touch and reduced motion. It is the one glow allowed; no other coloured glow.
+- Use the plain tint (cloud) for tinted sections. The mint tint is for small panels and highlights, not whole sections, so the page does not carry too many colours.
+- A flat colour layer is the first choice; a gradient is not a depth tool.
 
 ## Bans
 - Rows of three identical cards. Use lists, asymmetric layouts or a single feature instead.
