@@ -5,3 +5,6 @@ dist/
 .vercel/
 .env
 .env.*
+
+# Full-size hero frames (regenerated from media/hero-source, shrunk into public/hero/v2)
+media/hero-frames-full/

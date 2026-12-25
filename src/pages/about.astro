@@ -26,7 +26,7 @@ const principles = [
 ---
 <Base
   title="About us"
-  description={`${company.name} supplies diesel and hauls refined petroleum products from Lagos. ${company.permit.issuerShort} permitted, up to ${company.capacity.perDelivery} per delivery, supplies the High Court of Oyo State.`}
+  description={`${company.name} supplies diesel and hauls refined petroleum products from Lagos. ${company.permit.issuerShort} permitted, orders from ${company.capacity.bulkOrder}, supplies the High Court of Oyo State.`}
 >
   <PageHeader
     title="Petroleum supply that buyers can check."
@@ -58,8 +58,8 @@ const principles = [
     <div class="container capacity">
       <div>
         <h2 id="capacity-title">What we can deliver</h2>
-        <p class="capacity__figure num-tabular"><span data-count={company.capacity.perDeliveryLitres}>40,000</span><span> litres</span></p>
-        <p class="muted">in a single delivery. Tell us your quantity and we confirm timing in writing.</p>
+        <p class="capacity__figure num-tabular"><span data-count={company.capacity.bulkOrderLitres}>100,000</span>+<span> litres</span></p>
+        <p class="muted">per order and above. Tell us your quantity and we confirm timing in writing.</p>
       </div>
       <dl class="where__list">
         <div>

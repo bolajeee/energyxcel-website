@@ -5,11 +5,13 @@ import { company } from '../data/company';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Frame sequences are produced by `npm run hero:frames` from the approved clips.
+// Frame sequences come from `npm run hero:frames` then `npm run hero:shrink` (see scripts/).
+// HERO is the versioned folder: it is cached for a year, so change it when the frames change.
 // Counted at build time so the number can never drift from the files on disk.
+const HERO = '/hero/v4';
 const countFrames = (set: string) => {
   try {
-    return readdirSync(join(process.cwd(), 'public', 'hero', set)).filter((f) => f.endsWith('.webp')).length;
+    return readdirSync(join(process.cwd(), 'public', HERO, set)).filter((f) => /\.(webp|avif)$/.test(f)).length;
   } catch {
     return 0; // set not generated (e.g. no 1080p clip yet)
   }
@@ -22,24 +24,26 @@ const HD_FRAMES = countFrames('desktop-hd');
   <img src="/brand/logo.svg" alt="" width="220" height="56" />
   <span class="loader__bar ribbon"></span>
 </div>
-<!-- Before first paint. Shown once per visit, and never for longer than 4 seconds. -->
+<!-- Shown only when the first frames take longer than 1 second, once per visit.
+     It lifts when they are ready. The 8 second timer is a failsafe so a failed download cannot trap anyone. -->
 <script is:inline>
   (function () {
     var c = navigator.connection || {};
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || c.saveData || /2g|3g/.test(c.effectiveType || '')) return;
     try { if (sessionStorage.getItem('seen')) return; sessionStorage.setItem('seen', '1'); } catch (e) {}
     var root = document.documentElement;
-    root.classList.add('is-loading');
-    setTimeout(function () { root.classList.remove('is-loading'); }, 4000);
+    setTimeout(function () { if (!root.hasAttribute('data-hero-ready')) root.classList.add('is-loading'); }, 1000);
+    setTimeout(function () { root.classList.remove('is-loading'); }, 8000);
   })();
 </script>
-<section class="hero" data-frames-desktop={DESKTOP_FRAMES} data-frames-mobile={MOBILE_FRAMES} data-frames-hd={HD_FRAMES} aria-labelledby="hero-title">
+<section class="hero" data-path={HERO} data-frames-desktop={DESKTOP_FRAMES} data-frames-mobile={MOBILE_FRAMES} data-frames-hd={HD_FRAMES} aria-labelledby="hero-title">
   <div class="hero__stage">
     <picture class="hero__poster">
-      <source media="(max-width: 767px) and (orientation: portrait)" srcset="/hero/mobile-poster.webp" />
-      {HD_FRAMES > 0 && <source media="(min-width: 1400px), (min-width: 1000px) and (min-resolution: 1.5dppx)" srcset="/hero/desktop-hd-poster.webp" />}
+      <!-- Frame 001 of each set is the poster, so the canvas reuses the cached file -->
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset={`${HERO}/mobile/001.webp`} />
+      {HD_FRAMES > 0 && <source type="image/avif" media="(min-width: 1400px), (min-width: 1000px) and (min-resolution: 1.5dppx)" srcset={`${HERO}/desktop-hd/001.avif`} />}
       <img
-        src="/hero/desktop-poster.webp"
+        src={`${HERO}/desktop/001.webp`}
         alt="An EnergyXcel tanker parked in a fuel depot yard, ready to leave"
         width="1280"
         height="720"
@@ -63,7 +67,7 @@ const HD_FRAMES = countFrames('desktop-hd');
     </div>
 
     <p class="hero__end" aria-hidden="true">Next stop: your site.</p>
-    <div class="hero__hint" aria-hidden="true"><span></span>Scroll</div>
+    <div class="hero__hint" aria-hidden="true">Scroll <Icon name="arrow-down" size={20} /></div>
   </div>
 </section>
 
@@ -82,41 +86,59 @@ const HD_FRAMES = countFrames('desktop-hd');
     gsap.registerPlugin(ScrollTrigger);
     hero.classList.add('is-animated');
 
+    (async () => {
     const portrait = window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
-    // Big or high-density screens get the 1080p frames; a 720p frame stretched across them looks soft
+    // Big or high-density screens get the 1080p frames (AVIF, so they stay sharp within the byte cap).
+    // A browser that cannot read AVIF fails the probe below and uses the 1200px set instead.
     const hdFrames = Number(hero.dataset.framesHd);
-    const wantsHd = !portrait && hdFrames > 0 && canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
+    let wantsHd = !portrait && hdFrames > 0 && canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
+    if (wantsHd) {
+      wantsHd = await new Promise<boolean>((ok) => {
+        const probe = new Image();
+        probe.onload = () => ok(probe.naturalWidth > 0);
+        probe.onerror = () => ok(false);
+        probe.src = `${hero.dataset.path}/desktop-hd/001.avif`;
+      });
+    }
     const set = portrait ? 'mobile' : wantsHd ? 'desktop-hd' : 'desktop';
+    const ext = wantsHd ? 'avif' : 'webp';
     const total = portrait ? Number(hero.dataset.framesMobile) : wantsHd ? hdFrames : Number(hero.dataset.framesDesktop);
     const ctx = canvas.getContext('2d')!;
     const frames: HTMLImageElement[] = [];
     const state = { frame: 0 };
-    let drawn = -1;
+    let lastKey = '';
 
-    const src = (i: number) => `/hero/${set}/${String(i + 1).padStart(3, '0')}.webp`;
-
-    // Draw a frame with "object-fit: cover" maths, keeping the truck centred
-    const draw = () => {
-      const i = Math.round(state.frame);
-      // Fall back to the nearest earlier frame that has loaded
-      let img = frames[i];
-      for (let k = i; (!img || !img.complete || !img.naturalWidth) && k >= 0; k--) img = frames[k];
-      if (!img || !img.naturalWidth) return;
-      if (i === drawn && img === frames[drawn]) return;
+    const src = (i: number) => `${hero.dataset.path}/${set}/${String(i + 1).padStart(3, '0')}.${ext}`;
+    const loaded = (img?: HTMLImageElement) => !!img && img.complete && img.naturalWidth > 0;
+    // The nearest earlier frame that has arrived, so scrubbing ahead of the download never shows a gap
+    const pick = (i: number) => {
+      for (let k = i; k >= 0; k--) if (loaded(frames[k])) return frames[k];
+      return null;
+    };
+    // "object-fit: cover" maths, keeping the truck centred
+    const paint = (img: HTMLImageElement) => {
       const { width: cw, height: ch } = canvas;
       const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const w = img.naturalWidth * scale;
       const h = img.naturalHeight * scale;
-      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-      drawn = i;
+    };
+
+    // Show the nearest frame. Blending neighbours was tried and ghosts the truck (every second frame is kept)
+    const draw = () => {
+      const i = Math.round(Math.min(Math.max(state.frame, 0), total - 1));
+      const img = pick(i);
+      if (!img || img.src === lastKey) return;
+      ctx.imageSmoothingQuality = 'high';
+      paint(img);
+      lastKey = img.src;
     };
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
-      drawn = -1;
+      lastKey = '';
       draw();
     };
 
@@ -126,18 +148,36 @@ const HD_FRAMES = countFrames('desktop-hd');
         img.decoding = 'async';
         img.onload = () => {
           if (i === 0) { hero.classList.add('is-ready'); resize(); }
-          else if (Math.round(state.frame) === i) { drawn = -1; draw(); }
+          else if (Math.abs(state.frame - i) < 1.5) { lastKey = ''; draw(); }
           done();
         };
         img.onerror = () => done();
         img.src = src(i);
         frames[i] = img;
       });
-    // Every fourth frame first, enough to scrub with, then the loading screen lifts and the rest fill in
+
+    // First load: every fifth frame, enough to scrub with. Then the page is ready (and the loading screen,
+    // if it appeared at all, lifts). The remaining frames come in small batches when the browser is idle.
+    const root = document.documentElement;
     const all = Array.from({ length: total }, (_, i) => i);
-    Promise.all(all.filter((i) => i % 4 === 0).map(loadFrame)).then(() => {
-      document.documentElement.classList.remove('is-loading');
-      all.filter((i) => i % 4 !== 0).forEach(loadFrame);
+    const first = all.filter((i) => i % 5 === 0 || i === total - 1);
+    const rest = all.filter((i) => !first.includes(i));
+    const whenIdle = (fn: () => void) =>
+      'requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 60);
+    const fillRest = () => {
+      let k = 0;
+      const next = () => {
+        const batch = rest.slice(k, k + 4);
+        k += 4;
+        Promise.all(batch.map(loadFrame)).then(() => { if (k < rest.length) whenIdle(next); });
+      };
+      whenIdle(next);
+    };
+    Promise.all(first.map(loadFrame)).then(() => {
+      root.setAttribute('data-hero-ready', '');
+      root.classList.remove('is-loading');
+      if (document.readyState === 'complete') fillRest();
+      else window.addEventListener('load', fillRest, { once: true });
     });
 
     window.addEventListener('resize', resize);
@@ -148,6 +188,7 @@ const HD_FRAMES = countFrames('desktop-hd');
     tl.to(state, { frame: total - 1, ease: 'none', duration: 1, onUpdate: draw }, 0)
       .to('.hero__hint', { autoAlpha: 0, duration: 0.08 }, 0)
       .fromTo('.hero__end', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.9);
+    })();
   }
 </script>
 
@@ -238,26 +279,36 @@ const HD_FRAMES = countFrames('desktop-hd');
     visibility: hidden;
   }
 
+  /* Scroll cue: solid navy so it reads on any frame. Bottom left on phones, where the WhatsApp button sits right. */
   .hero__hint {
     position: absolute;
-    left: 50%;
+    left: var(--gutter);
     bottom: 1.25rem;
-    transform: translateX(-50%);
     display: none;
-    flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.8rem;
-    font-weight: 500;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-m);
+    background: var(--navy);
     color: var(--white);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  }
-  .hero__hint span {
-    width: 2px;
-    height: 28px;
-    background: linear-gradient(var(--white), transparent);
+    font-size: var(--step-0);
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 6px 18px -6px rgba(28, 29, 58, 0.55);
   }
   .hero.is-animated .hero__hint { display: flex; }
+  @media (min-width: 768px) {
+    .hero__hint { left: 50%; translate: -50% 0; }
+  }
+  /* The one bounce on the site: it invites the first scroll and is gone once scrolling starts */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__hint :global(svg) { animation: cue-bounce 1.3s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+  }
+  @keyframes cue-bounce {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(7px); }
+    70% { transform: translateY(-2px); }
+  }
 
   /* Entrance: the headline rises and the buttons slide in. The headline never fades, so it paints at once. */
   @media (prefers-reduced-motion: no-preference) {
@@ -283,7 +334,6 @@ const HD_FRAMES = countFrames('desktop-hd');
     /* Leave room for the floating WhatsApp button */
     .hero__actions { bottom: 5.25rem; }
     .hero__actions .btn { flex: 1 1 100%; }
-    .hero__hint { display: none !important; }
     .hero__end { left: var(--gutter); right: auto; top: 46%; bottom: auto; }
   }
 </style>

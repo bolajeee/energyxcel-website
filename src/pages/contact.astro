@@ -28,7 +28,7 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
             <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
           </div>
           <div class="field">
-            <label for="company">Company or institution <span>(optional)</span></label>
+            <label for="company">Company <span>(optional)</span></label>
             <input id="company" name="company" type="text" autocomplete="organization" maxlength="150" />
           </div>
         </div>
@@ -56,8 +56,8 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
           </div>
           <div class="field">
             <label for="litres">Quantity in litres</label>
-            <input id="litres" name="litres" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="e.g. 10000" aria-describedby="litres-hint" />
-            <p id="litres-hint" class="field-hint">We deliver up to {company.capacity.perDelivery} at a time.</p>
+            <input id="litres" name="litres" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="e.g. 100000" aria-describedby="litres-hint" />
+            <p id="litres-hint" class="field-hint">We supply bulk orders from {company.capacity.bulkOrder}.</p>
           </div>
         </div>
 
@@ -120,7 +120,7 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
     phone: 'Enter a phone or WhatsApp number we can call.',
     email: 'Enter a valid email address, or leave it empty.',
     product: 'Choose a product.',
-    litres: 'Enter the quantity in litres, for example 10000.',
+    litres: 'Enter the quantity in litres, for example 100000.',
     location: 'Enter the delivery location.',
   };
 
@@ -150,7 +150,7 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
     const raw = input.value.trim();
     if (raw === '') return messages.litres;
     const n = Number(raw);
-    if (!Number.isFinite(n) || input.validity.badInput) return 'Use numbers only, for example 10000.';
+    if (!Number.isFinite(n) || input.validity.badInput) return 'Use numbers only, for example 100000.';
     if (n <= 0) return 'Quantity must be more than zero.';
     if (!Number.isInteger(n)) return 'Enter a whole number of litres.';
     if (n > 1000000) return 'That is above what we can quote online. Please call us to discuss the order.';
@@ -225,6 +225,8 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
   .field { margin-bottom: var(--space-3); }
   label { display: block; font-weight: 500; color: var(--navy); margin-bottom: 0.4rem; font-size: 0.975rem; }
   label span { font-weight: 400; color: var(--muted); }
+  /* Two-column rows: a label that wraps would push its input out of line with its neighbour */
+  .field-row label { white-space: nowrap; }
   input, select, textarea {
     width: 100%;
     min-height: 48px;
@@ -255,7 +257,7 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
   .contact-list li:first-child { border-top: 0; padding-top: 0; }
   .contact-list :global(svg) { color: var(--violet); flex: none; margin-top: 0.2rem; }
   .contact-list span { display: block; font-size: 0.875rem; color: var(--muted); }
-  .contact-list a { font-weight: 500; }
+  .contact-list a { font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; }
   .map { width: 100%; height: 240px; border: 0; border-radius: var(--radius-s); background: var(--line); }
 
   @media (max-width: 900px) {

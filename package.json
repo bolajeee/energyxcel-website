@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "hero:frames": "bash scripts/make-hero-frames.sh"
+    "hero:frames": "bash scripts/make-hero-frames.sh",
+    "hero:shrink": "node scripts/shrink-hero-frames.mjs"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.3.1",
