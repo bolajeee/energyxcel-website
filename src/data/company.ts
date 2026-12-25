@@ -6,6 +6,7 @@ export const company = {
   shortName: 'EnergyXcel',
   rc: 'RC 7266982',
   incorporated: '15 December 2023',
+  incorporatedISO: '2023-12-15', // same date, for search-engine markup
   address: {
     line1: '32 Alara Street, Onike',
     line2: 'Yaba, Lagos State, Nigeria',
@@ -37,17 +38,20 @@ export const company = {
   capacity: {
     perDelivery: '40,000 litres',
     perDeliveryLitres: 40000,
+    // User instruction 21 Dec: show order size as 100,000 litres and above.
+    bulkOrder: '100,000 litres',
+    bulkOrderLitres: 100000,
   },
   reference: {
     client: 'High Court of Justice, Oyo State Judiciary',
     place: 'Ibadan',
-    delivery: '10,000 litres of AGO (diesel)',
   },
 } as const;
 
 export const nav = [
-  { href: '/about/', label: 'About' },
+  { href: '/', label: 'Home' },
   { href: '/products/', label: 'Products and services' },
+  { href: '/about/', label: 'About' },
   { href: '/compliance/', label: 'Compliance' },
   { href: '/contact/', label: 'Contact' },
 ];
@@ -55,12 +59,11 @@ export const nav = [
 // Documents shown as proof on the site. To add one: put a redacted image and a
 // 520px "-thumb" copy in public/docs/, then add an entry here. Images must never
 // show directors' personal details, prices or bank details (see CLAUDE.md).
-export type DocumentGroup = 'permit' | 'registration' | 'reference';
+export type DocumentGroup = 'permit' | 'registration';
 
 export const documentGroups: { id: DocumentGroup; title: string }[] = [
   { id: 'permit', title: 'Regulatory permit' },
   { id: 'registration', title: 'Company and supplier registration' },
-  { id: 'reference', title: 'Customer reference' },
 ];
 
 export type CompanyDocument = {
@@ -131,25 +134,6 @@ export const documents: CompanyDocument[] = [
       thumb: '/docs/cac-status-company-thumb.webp',
       alt: 'Corporate Affairs Commission certified extract showing EnergyXcel Limited, RC number 7266982, registered 15 December 2023, private company limited by shares, status active, principal activity oil and gas services.',
       redacted: 'Company details page only. A personal email address is redacted.',
-    },
-  },
-  {
-    id: 'so-1526',
-    group: 'reference',
-    kind: 'Supply record',
-    title: 'Sales order SO-1526',
-    issuer: `${company.name} to the ${company.reference.client}`,
-    rows: [
-      { label: 'Customer', value: `${company.reference.client}, ${company.reference.place}` },
-      { label: 'Product', value: 'AGO (diesel)' },
-      { label: 'Quantity', value: '10,000 litres' },
-      { label: 'Issued', value: '15 September 2026' },
-    ],
-    image: {
-      src: '/docs/sales-order-so1526.webp',
-      thumb: '/docs/sales-order-so1526-thumb.webp',
-      alt: 'EnergyXcel sales order SO-1526 to the Chief Registrar, High Court of Justice, Oyo State Judiciary, Ibadan, for 10,000 units of AGO, dated 15 September 2026. Prices, totals and bank details are redacted.',
-      redacted: 'Prices, totals, bank details and a staff email are redacted.',
     },
   },
 ];

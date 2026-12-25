@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cuts the two hero clips into WebP frame sequences for the scroll hero.
+# Cuts the hero clips into full-size WebP frame sequences in media/hero-frames-full (not shipped).
 # Needs ffmpeg. Run from the project root: npm run hero:frames
 set -euo pipefail
 
@@ -13,15 +13,12 @@ cut_frames() {
   echo "$out: $(ls "$out" | wc -l) frames, $(du -sh "$out" | cut -f1)"
 }
 
-cut_frames media/hero-source/energyxcel-hero-desktop-16x9.mp4 public/hero/desktop 1280:-2 80
+cut_frames media/hero-source/energyxcel-hero-desktop-16x9.mp4 media/hero-frames-full/desktop 1280:-2 80
 # Large screens: the AI-upscaled 1080p version of the desktop clip, if present
 HD=media/hero-source/energyxcel-hero-desktop-1080p.mp4
 if [ -f "$HD" ]; then
-  cut_frames "$HD" public/hero/desktop-hd 1920:-2 76
-  cp public/hero/desktop-hd/001.webp public/hero/desktop-hd-poster.webp
+  cut_frames "$HD" media/hero-frames-full/desktop-hd 1920:-2 76
 fi
-cut_frames media/hero-source/energyxcel-hero-mobile-9x16.mp4  public/hero/mobile  720:-2 74   # phones: lighter set for mobile data
+cut_frames media/hero-source/energyxcel-hero-mobile-9x16.mp4  media/hero-frames-full/mobile  720:-2 74   # phones: lighter set for mobile data
 
-# First frames as normal images, so the hero shows before the sequence loads
-cp public/hero/desktop/001.webp public/hero/desktop-poster.webp
-cp public/hero/mobile/001.webp  public/hero/mobile-poster.webp
+# Next: npm run hero:shrink (writes the lighter set the site ships into public/hero)
