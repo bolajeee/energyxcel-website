@@ -8,10 +8,10 @@ import { join } from 'node:path';
 // Frame sequences come from `npm run hero:frames` then `npm run hero:shrink` (see scripts/).
 // HERO is the versioned folder: it is cached for a year, so change it when the frames change.
 // Counted at build time so the number can never drift from the files on disk.
-const HERO = '/hero/v3';
+const HERO = '/hero/v4';
 const countFrames = (set: string) => {
   try {
-    return readdirSync(join(process.cwd(), 'public', HERO, set)).filter((f) => f.endsWith('.webp')).length;
+    return readdirSync(join(process.cwd(), 'public', HERO, set)).filter((f) => /\.(webp|avif)$/.test(f)).length;
   } catch {
     return 0; // set not generated (e.g. no 1080p clip yet)
   }
@@ -41,7 +41,7 @@ const HD_FRAMES = countFrames('desktop-hd');
     <picture class="hero__poster">
       <!-- Frame 001 of each set is the poster, so the canvas reuses the cached file -->
       <source media="(max-width: 767px) and (orientation: portrait)" srcset={`${HERO}/mobile/001.webp`} />
-      {HD_FRAMES > 0 && <source media="(min-width: 1400px), (min-width: 1000px) and (min-resolution: 1.5dppx)" srcset={`${HERO}/desktop-hd/001.webp`} />}
+      {HD_FRAMES > 0 && <source type="image/avif" media="(min-width: 1400px), (min-width: 1000px) and (min-resolution: 1.5dppx)" srcset={`${HERO}/desktop-hd/001.avif`} />}
       <img
         src={`${HERO}/desktop/001.webp`}
         alt="An EnergyXcel tanker parked in a fuel depot yard, ready to leave"
@@ -86,18 +86,29 @@ const HD_FRAMES = countFrames('desktop-hd');
     gsap.registerPlugin(ScrollTrigger);
     hero.classList.add('is-animated');
 
+    (async () => {
     const portrait = window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
-    // Big or high-density screens get the 1080p frames; a 720p frame stretched across them looks soft
+    // Big or high-density screens get the 1080p frames (AVIF, so they stay sharp within the byte cap).
+    // A browser that cannot read AVIF fails the probe below and uses the 1200px set instead.
     const hdFrames = Number(hero.dataset.framesHd);
-    const wantsHd = !portrait && hdFrames > 0 && canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
+    let wantsHd = !portrait && hdFrames > 0 && canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
+    if (wantsHd) {
+      wantsHd = await new Promise<boolean>((ok) => {
+        const probe = new Image();
+        probe.onload = () => ok(probe.naturalWidth > 0);
+        probe.onerror = () => ok(false);
+        probe.src = `${hero.dataset.path}/desktop-hd/001.avif`;
+      });
+    }
     const set = portrait ? 'mobile' : wantsHd ? 'desktop-hd' : 'desktop';
+    const ext = wantsHd ? 'avif' : 'webp';
     const total = portrait ? Number(hero.dataset.framesMobile) : wantsHd ? hdFrames : Number(hero.dataset.framesDesktop);
     const ctx = canvas.getContext('2d')!;
     const frames: HTMLImageElement[] = [];
     const state = { frame: 0 };
     let lastKey = '';
 
-    const src = (i: number) => `${hero.dataset.path}/${set}/${String(i + 1).padStart(3, '0')}.webp`;
+    const src = (i: number) => `${hero.dataset.path}/${set}/${String(i + 1).padStart(3, '0')}.${ext}`;
     const loaded = (img?: HTMLImageElement) => !!img && img.complete && img.naturalWidth > 0;
     // The nearest earlier frame that has arrived, so scrubbing ahead of the download never shows a gap
     const pick = (i: number) => {
@@ -177,6 +188,7 @@ const HD_FRAMES = countFrames('desktop-hd');
     tl.to(state, { frame: total - 1, ease: 'none', duration: 1, onUpdate: draw }, 0)
       .to('.hero__hint', { autoAlpha: 0, duration: 0.08 }, 0)
       .fromTo('.hero__end', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.9);
+    })();
   }
 </script>
 

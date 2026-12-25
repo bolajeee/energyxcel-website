@@ -7,18 +7,20 @@ import sharp from 'sharp';
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const STRIDE = 1; // keep every frame: dropping frames made the scroll choppy, so we shrink each frame instead
+// The large-screen set is AVIF: at 1920px it is far sharper than WebP for the same bytes (about 3.4MB for 91 frames).
+// The page probes for AVIF and falls back to the 1200px WebP set where it is not supported.
 const sets = {
-  mobile: { width: 640, quality: 42 },
-  desktop: { width: 1200, quality: 50 },
-  'desktop-hd': { width: 1440, quality: 40 },
+  mobile: { width: 640, quality: 42, format: 'webp' },
+  desktop: { width: 1200, quality: 50, format: 'webp' },
+  'desktop-hd': { width: 1920, quality: 36, format: 'avif' },
 };
 
 const outRoot = join('public', 'hero', VERSION);
 rmSync(outRoot, { recursive: true, force: true });
 
-for (const [set, { width, quality }] of Object.entries(sets)) {
+for (const [set, { width, quality, format }] of Object.entries(sets)) {
   const inDir = join('media', 'hero-frames-full', set);
   let files;
   try {
@@ -32,9 +34,10 @@ for (const [set, { width, quality }] of Object.entries(sets)) {
   let bytes = 0;
   const kept = files.filter((_, i) => i % STRIDE === 0);
   for (let n = 0; n < kept.length; n++) {
-    const out = join(outDir, `${String(n + 1).padStart(3, '0')}.webp`);
-    await sharp(join(inDir, kept[n])).resize({ width }).webp({ quality, effort: 6 }).toFile(out);
+    const out = join(outDir, `${String(n + 1).padStart(3, '0')}.${format}`);
+    const img = sharp(join(inDir, kept[n])).resize({ width });
+    await (format === 'avif' ? img.avif({ quality, effort: 4 }) : img.webp({ quality, effort: 6 })).toFile(out);
     bytes += statSync(out).size;
   }
-  console.log(`${set}: ${kept.length} frames, ${(bytes / 1048576).toFixed(2)} MB`);
+  console.log(`${set}: ${kept.length} frames, ${(bytes / 1048576).toFixed(2)} MB (${format})`);
 }

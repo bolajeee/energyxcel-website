@@ -65,6 +65,7 @@ The logo is flat overlapping planes in violet, sky and mint. Depth comes from th
 ## Loading screen
 - A wait under 1 second shows nothing. Longer, show an indicator that reflects real progress.
 - It lifts when the first frames are ready, not on a timer. The one allowed timer is an 8 second failsafe so a failed download cannot trap a visitor. It never blocks the quote path, and visitors who cannot load the frames still reach the content.
+- Large-screen hero frames (1920px) are AVIF, because 1440px WebP at the same weight looked blurry on big monitors. The page checks that the browser can read AVIF and otherwise uses the 1200px WebP set. Re-check sharpness on a 1920px screen whenever the frame settings change.
 - Hero frames: keep every frame and show the nearest one. Shrink the frames, not the frame count: dropping every second frame made the scroll choppy, and blending neighbouring frames ghosts the truck.
 - Skipped entirely for reduced motion and slow connections.
 
