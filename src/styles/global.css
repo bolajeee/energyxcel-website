@@ -381,4 +381,4 @@ html.js-reveal .section-head:not(.is-in) h2::after { transform: scaleX(0); }
 html.is-loading #main { z-index: 1000; }
 
 /* Count-up numbers reserve their final width, so nothing around them moves while the digits change */
-[data-count] { display: inline-block; min-width: var(--count-w, 6.4ch); text-align: left; }
+[data-count] { display: inline-block; min-width: var(--count-w, 6ch); text-align: left; }

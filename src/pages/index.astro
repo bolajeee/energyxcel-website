@@ -150,15 +150,22 @@ const credentials = [
     font-weight: 500;
     margin-top: var(--space-2);
   }
+  /* A compact section: the next one sits close underneath */
+  .reference { padding-block: var(--space-6) var(--space-4); }
+  .reference + .section { padding-top: var(--space-5); }
   .reference__figure {
     margin: 0;
-    padding: var(--space-5) var(--space-4) var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-3);
     overflow: hidden;
+    container-type: inline-size;
   }
-  .reference__ribbon { margin: var(--space-3) 0 0; width: 120px; height: 4px; border-radius: 2px; }
+  .reference__ribbon { margin: var(--space-2) 0 0; width: 120px; height: 4px; border-radius: 2px; }
   .reference__number {
     margin: 0;
-    font-size: clamp(3.25rem, 2rem + 5vw, 5.5rem);
+    /* Sized to the card so "100,000+" always stays on one line */
+    font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+    font-size: min(5.5rem, 17cqi);
+    white-space: nowrap;
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -167,7 +174,7 @@ const credentials = [
   .reference__number > span:last-child { display: block; margin-top: 0.35rem; font-size: 0.35em; letter-spacing: -0.01em; font-weight: 500; }
   .reference__capacity { margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line); color: var(--text); }
   .reference__capacity strong { color: var(--navy); font-weight: 600; }
-  .reference__figure figcaption { margin-top: var(--space-2); color: var(--text); max-width: 22rem; }
+  .reference__figure figcaption { margin-top: var(--space-2); color: var(--text); text-wrap: balance; }
 
   /* Supply */
   .supply { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--space-6); }
