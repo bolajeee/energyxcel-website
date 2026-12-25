@@ -9,7 +9,7 @@ import { company, processSteps, audiences } from '../data/company';
 ---
 <Base
   title="Bulk diesel (AGO) supply and petroleum haulage"
-  description={`Bulk diesel (AGO) delivered by tanker, up to ${company.capacity.perDelivery} per delivery, and haulage of white products under a ${company.permit.issuerShort} permit. Request a quote.`}
+  description={`Bulk diesel (AGO) delivered by tanker, orders from ${company.capacity.bulkOrder}, and haulage of white products under a ${company.permit.issuerShort} permit. Request a quote.`}
   schema={[
     {
       '@type': 'Service',
@@ -39,8 +39,8 @@ import { company, processSteps, audiences } from '../data/company';
       <div class="product__body">
         <p class="lead">Diesel for generators, plant, trucks and fleets, supplied in bulk and discharged into your tank.</p>
         <p class="spec">
-          <span class="spec__n num-tabular"><span data-count={company.capacity.perDeliveryLitres}>40,000</span></span>
-          <span class="spec__t">litres in a single delivery</span>
+          <span class="spec__n num-tabular"><span data-count={company.capacity.bulkOrderLitres}>100,000</span>+</span>
+          <span class="spec__t">litres and above per order</span>
         </p>
         <ul class="checks">
           <li><Icon name="check" /> Quantities quoted in litres, confirmed in writing before dispatch</li>

@@ -9,7 +9,6 @@ const credentials = [
   { icon: 'building-2', label: 'Registered company', value: company.rc },
   { icon: 'shield-check', label: `${company.permit.issuerShort} haulage permit`, value: `Valid to ${company.permit.expires}` },
   { icon: 'landmark', label: 'Oyo State', value: `Registered supplier, category ${company.oyo.category}` },
-  { icon: 'scale', label: 'Reference client', value: 'High Court, Oyo State Judiciary' },
 ];
 ---
 <Base
@@ -35,22 +34,19 @@ const credentials = [
     </div>
   </section>
 
-  <!-- Reference client -->
+  <!-- Capacity -->
   <section class="section reference" aria-labelledby="ref-title">
     <div class="container reference__grid">
       <div>
-        <h2 id="ref-title">Proof you can check.</h2>
-        <p class="lead">
-          The {company.reference.client} in {company.reference.place} orders its diesel from EnergyXcel.
-          We are registered with the Oyo State Government and hold a {company.permit.issuerShort} haulage permit.
-        </p>
-        <a href="/compliance/" class="text-link">See our registration and permit <Icon name="arrow-right" size={18} /></a>
+        <h2 id="ref-title">Built for bulk orders.</h2>
+        <p class="lead">Diesel delivered by tanker straight into your tank, quoted on the day.</p>
+        <a href="/compliance/" class="text-link">See our permit and registration <Icon name="arrow-right" size={18} /></a>
       </div>
       <figure class="reference__figure card" data-tilt>
-        <p class="reference__number num-tabular"><span class="reference__count" data-count="10000">10,000</span><span> litres</span></p>
+        <p class="reference__number num-tabular"><span class="reference__count" data-count={company.capacity.bulkOrderLitres}>100,000</span>+<span> litres</span></p>
         <div class="ribbon reference__ribbon"></div>
-        <figcaption>of AGO delivered to the High Court of Justice, Ibadan, in a single order.</figcaption>
-        <p class="reference__capacity">We can supply up to <strong>{company.capacity.perDelivery}</strong> in one delivery.</p>
+        <figcaption>Bulk AGO orders of {company.capacity.bulkOrder} and above.</figcaption>
+        <p class="reference__capacity">Loads of up to <strong>{company.capacity.perDelivery}</strong> per tanker.</p>
       </figure>
     </div>
   </section>
@@ -93,10 +89,7 @@ const credentials = [
     <div class="container supply">
       <div class="supply__intro">
         <h2 id="supply-title">What we supply</h2>
-        <p class="muted">
-          Bulk petroleum products delivered by tanker to institutions, construction sites, factories and fleet
-          operators.
-        </p>
+        <p class="muted">For institutions, construction sites, factories and fleet operators.</p>
         <a class="btn btn--secondary" href="/products/">Products and services</a>
       </div>
       <ul class="supply__list">
@@ -104,21 +97,14 @@ const credentials = [
           <span class="icon-tile"><Icon name="fuel" size={24} /></span>
           <div>
             <h3>Automotive gas oil (diesel)</h3>
-            <p>For generators, plant, trucks and fleets. Supplied in bulk and delivered by tanker to your tank.</p>
+            <p>For generators, plant, trucks and fleets.</p>
           </div>
         </li>
         <li class="card" data-tilt>
           <span class="icon-tile icon-tile--navy"><Icon name="truck" size={24} /></span>
           <div>
             <h3>Haulage of white products</h3>
-            <p>Road haulage of refined petroleum products under our {company.permit.issuerShort} permit.</p>
-          </div>
-        </li>
-        <li class="card" data-tilt>
-          <span class="icon-tile icon-tile--mint"><Icon name="droplet" size={24} /></span>
-          <div>
-            <h3>Other products on request</h3>
-            <p>Ask us about other refined products and we will confirm what we can supply for your location.</p>
+            <p>Refined products by road, under our {company.permit.issuerShort} permit.</p>
           </div>
         </li>
       </ul>
@@ -136,7 +122,7 @@ const credentials = [
     margin: 0;
     padding: 0 var(--space-2);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     box-shadow: 0 1px 2px rgba(28, 29, 58, 0.06), 0 30px 60px -24px rgba(28, 29, 58, 0.35);
   }
   .creds__list li {
@@ -176,10 +162,7 @@ const credentials = [
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.04em;
-    background: linear-gradient(120deg, var(--navy) 30%, var(--violet) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--navy);
   }
   .reference__number > span:last-child { font-size: 0.35em; letter-spacing: -0.01em; font-weight: 500; }
   .reference__capacity { margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line); color: var(--text); }

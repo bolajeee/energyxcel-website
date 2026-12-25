@@ -56,8 +56,8 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
           </div>
           <div class="field">
             <label for="litres">Quantity in litres</label>
-            <input id="litres" name="litres" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="e.g. 10000" aria-describedby="litres-hint" />
-            <p id="litres-hint" class="field-hint">We deliver up to {company.capacity.perDelivery} at a time.</p>
+            <input id="litres" name="litres" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="e.g. 100000" aria-describedby="litres-hint" />
+            <p id="litres-hint" class="field-hint">We supply bulk orders from {company.capacity.bulkOrder}.</p>
           </div>
         </div>
 
@@ -120,7 +120,7 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
     phone: 'Enter a phone or WhatsApp number we can call.',
     email: 'Enter a valid email address, or leave it empty.',
     product: 'Choose a product.',
-    litres: 'Enter the quantity in litres, for example 10000.',
+    litres: 'Enter the quantity in litres, for example 100000.',
     location: 'Enter the delivery location.',
   };
 
@@ -150,7 +150,7 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
     const raw = input.value.trim();
     if (raw === '') return messages.litres;
     const n = Number(raw);
-    if (!Number.isFinite(n) || input.validity.badInput) return 'Use numbers only, for example 10000.';
+    if (!Number.isFinite(n) || input.validity.badInput) return 'Use numbers only, for example 100000.';
     if (n <= 0) return 'Quantity must be more than zero.';
     if (!Number.isInteger(n)) return 'Enter a whole number of litres.';
     if (n > 1000000) return 'That is above what we can quote online. Please call us to discuss the order.';
