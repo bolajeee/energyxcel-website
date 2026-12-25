@@ -192,12 +192,14 @@ a:hover { color: var(--navy); }
   opacity: 0.55;
   mask-image: radial-gradient(ellipse 80% 90% at 100% 0%, #000 0%, transparent 70%);
 }
-/* Navy: a soft light from the top corner, plus grain */
+/* Navy: a faint engineering grid, a soft light from the top corner, plus grain */
 .section--navy { background: var(--navy); color: var(--on-dark-muted); }
 .section--navy::before {
   background:
     var(--grain),
-    radial-gradient(ellipse 60% 80% at 85% -10%, rgba(91, 91, 214, 0.35), transparent 60%);
+    radial-gradient(ellipse 60% 80% at 85% -10%, rgba(91, 91, 214, 0.35), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 48px 48px;
   opacity: 0.9;
 }
 .section--navy h2,
