@@ -133,11 +133,11 @@ a:hover { color: var(--navy); }
 }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn--primary {
-  background: linear-gradient(180deg, #6767e0, var(--violet));
+  background: var(--violet);
   color: var(--white);
-  box-shadow: 0 6px 16px -6px rgba(91, 91, 214, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 16px -8px rgba(91, 91, 214, 0.7);
 }
-.btn--primary:hover { background: linear-gradient(180deg, var(--violet), var(--violet-strong)); color: var(--white); }
+.btn--primary:hover { background: var(--violet-strong); color: var(--white); }
 .btn--secondary { background: var(--white); color: var(--navy); border-color: var(--line); }
 .btn--secondary:hover { border-color: var(--navy); color: var(--navy); }
 .btn--on-dark { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.35); }
@@ -192,16 +192,14 @@ a:hover { color: var(--navy); }
   opacity: 0.55;
   mask-image: radial-gradient(ellipse 80% 90% at 100% 0%, #000 0%, transparent 70%);
 }
-/* Navy: a faint engineering grid, a soft light from the top corner, plus grain */
+/* Navy: flat colour with a little grain. No washes, no grid. */
 .section--navy { background: var(--navy); color: var(--on-dark-muted); }
 .section--navy::before {
-  background:
-    var(--grain),
-    radial-gradient(ellipse 60% 80% at 85% -10%, rgba(91, 91, 214, 0.35), transparent 60%),
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 48px 48px;
+  background: var(--grain);
   opacity: 0.9;
 }
+/* Soft panel from the brand sheet (mint tint) */
+.section--mint { background: var(--tint-mint); }
 .section--navy h2,
 .section--navy h3 { color: var(--white); }
 
@@ -211,30 +209,14 @@ a:hover { color: var(--navy); }
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
-  box-shadow:
-    0 1px 2px rgba(28, 29, 58, 0.06),
-    0 10px 30px -12px rgba(28, 29, 58, 0.18);
+  box-shadow: var(--elev-1);
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
   transform-style: preserve-3d;
 }
 .card:hover {
   border-color: #d3d6ea;
-  box-shadow:
-    0 1px 2px rgba(28, 29, 58, 0.06),
-    0 24px 48px -16px rgba(28, 29, 58, 0.28);
+  box-shadow: var(--elev-2);
 }
-/* Light that follows the pointer (set by tilt.ts) */
-.card[data-tilt]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(140, 143, 242, 0.14), transparent 45%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.card[data-tilt]:hover::after { opacity: 1; }
 /* Brand ribbon along the top edge of a card */
 .card--ribbon { border-top: 0; overflow: hidden; }
 .card--ribbon::before {
@@ -245,7 +227,7 @@ a:hover { color: var(--navy); }
   background: linear-gradient(90deg, var(--violet), var(--sky) 55%, var(--mint));
 }
 .card--dark {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 40px -20px rgba(0, 0, 0, 0.5);
 }
@@ -381,4 +363,5 @@ html.js-reveal .section-head:not(.is-in) h2::after { transform: scaleX(0); }
 html.is-loading #main { z-index: 1000; }
 
 /* Count-up numbers reserve their final width, so nothing around them moves while the digits change */
-[data-count] { display: inline-block; min-width: var(--count-w, 6ch); text-align: left; }
+/* The negative margin tucks the "+" or unit in against the digits without changing the reserved width */
+[data-count] { display: inline-block; min-width: var(--count-w, 6ch); margin-right: -0.3em; text-align: left; }
