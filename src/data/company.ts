@@ -6,6 +6,7 @@ export const company = {
   shortName: 'EnergyXcel',
   rc: 'RC 7266982',
   incorporated: '15 December 2023',
+  incorporatedISO: '2023-12-15', // same date, for search-engine markup
   address: {
     line1: '32 Alara Street, Onike',
     line2: 'Yaba, Lagos State, Nigeria',

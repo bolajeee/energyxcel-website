@@ -45,7 +45,7 @@ const graph = [
     logo: `${site}/brand/logo.svg`,
     email: company.email,
     telephone: company.phone,
-    foundingDate: '2023-12-15',
+    foundingDate: company.incorporatedISO,
     identifier: { '@type': 'PropertyValue', name: 'CAC registration number', value: company.rc },
     address: {
       '@type': 'PostalAddress',
