@@ -8,7 +8,7 @@ import { join } from 'node:path';
 // Frame sequences come from `npm run hero:frames` then `npm run hero:shrink` (see scripts/).
 // HERO is the versioned folder: it is cached for a year, so change it when the frames change.
 // Counted at build time so the number can never drift from the files on disk.
-const HERO = '/hero/v2';
+const HERO = '/hero/v3';
 const countFrames = (set: string) => {
   try {
     return readdirSync(join(process.cwd(), 'public', HERO, set)).filter((f) => f.endsWith('.webp')).length;
@@ -67,7 +67,7 @@ const HD_FRAMES = countFrames('desktop-hd');
     </div>
 
     <p class="hero__end" aria-hidden="true">Next stop: your site.</p>
-    <div class="hero__hint" aria-hidden="true"><span></span>Scroll</div>
+    <div class="hero__hint" aria-hidden="true">Scroll <Icon name="arrow-down" size={20} /></div>
   </div>
 </section>
 
@@ -145,11 +145,11 @@ const HD_FRAMES = countFrames('desktop-hd');
         frames[i] = img;
       });
 
-    // First load: every third frame, enough to scrub with. Then the page is ready (and the loading screen,
+    // First load: every fifth frame, enough to scrub with. Then the page is ready (and the loading screen,
     // if it appeared at all, lifts). The remaining frames come in small batches when the browser is idle.
     const root = document.documentElement;
     const all = Array.from({ length: total }, (_, i) => i);
-    const first = all.filter((i) => i % 3 === 0 || i === total - 1);
+    const first = all.filter((i) => i % 5 === 0 || i === total - 1);
     const rest = all.filter((i) => !first.includes(i));
     const whenIdle = (fn: () => void) =>
       'requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 60);
@@ -267,26 +267,36 @@ const HD_FRAMES = countFrames('desktop-hd');
     visibility: hidden;
   }
 
+  /* Scroll cue: solid navy so it reads on any frame. Bottom left on phones, where the WhatsApp button sits right. */
   .hero__hint {
     position: absolute;
-    left: 50%;
+    left: var(--gutter);
     bottom: 1.25rem;
-    transform: translateX(-50%);
     display: none;
-    flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.8rem;
-    font-weight: 500;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-m);
+    background: var(--navy);
     color: var(--white);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  }
-  .hero__hint span {
-    width: 2px;
-    height: 28px;
-    background: linear-gradient(var(--white), transparent);
+    font-size: var(--step-0);
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 6px 18px -6px rgba(28, 29, 58, 0.55);
   }
   .hero.is-animated .hero__hint { display: flex; }
+  @media (min-width: 768px) {
+    .hero__hint { left: 50%; translate: -50% 0; }
+  }
+  /* The one bounce on the site: it invites the first scroll and is gone once scrolling starts */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__hint :global(svg) { animation: cue-bounce 1.3s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+  }
+  @keyframes cue-bounce {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(7px); }
+    70% { transform: translateY(-2px); }
+  }
 
   /* Entrance: the headline rises and the buttons slide in. The headline never fades, so it paints at once. */
   @media (prefers-reduced-motion: no-preference) {
@@ -312,7 +322,6 @@ const HD_FRAMES = countFrames('desktop-hd');
     /* Leave room for the floating WhatsApp button */
     .hero__actions { bottom: 5.25rem; }
     .hero__actions .btn { flex: 1 1 100%; }
-    .hero__hint { display: none !important; }
     .hero__end { left: var(--gutter); right: auto; top: 46%; bottom: auto; }
   }
 </style>

@@ -35,7 +35,7 @@
       ]
     },
     {
-      "source": "/hero/v2/(.*)",
+      "source": "/hero/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

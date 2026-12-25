@@ -347,9 +347,11 @@ a:hover { color: var(--navy); }
 
 /* Icon tiles lift slightly when their card is hovered */
 .icon-tile { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* Each tile reacts to its own item. A card that holds a list of tiles must not move them all at once. */
 .card:hover > .icon-tile,
-.card:hover .icon-tile:first-child,
-li.card:hover .icon-tile { transform: translateY(-2px) rotate(-4deg); }
+.card:hover:not(:has(li > .icon-tile)) .icon-tile:first-child,
+li.card:hover .icon-tile,
+li:hover > .icon-tile { transform: translateY(-2px) rotate(-4deg); }
 
 /* A short ribbon under section headings: the brand device, used as a quiet anchor */
 .section-head h2::after {
@@ -370,10 +372,13 @@ html.js-reveal .section-head:not(.is-in) h2::after { transform: scaleX(0); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
-  .btn:hover, .btn:active, .card:hover .icon-tile { transform: none; }
+  .btn:hover, .btn:active, .card:hover .icon-tile, li:hover > .icon-tile { transform: none; }
   .btn--primary:hover svg { transform: none; }
   html.js-reveal .section-head:not(.is-in) h2::after { transform: none; }
 }
 
 /* #main is its own stacking layer; lift it so the loading screen covers the header too */
 html.is-loading #main { z-index: 1000; }
+
+/* Count-up numbers reserve their final width, so nothing around them moves while the digits change */
+[data-count] { display: inline-block; min-width: var(--count-w, 6.4ch); text-align: left; }

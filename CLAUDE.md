@@ -52,7 +52,7 @@ The logo is flat overlapping planes in violet, sky and mint. Depth comes from th
 - Critical-path JavaScript under 170KB compressed (web.dev baseline). No third-party scripts unless the client asks for one and the reason is written down.
 - Hero frames are the main cost. Baseline on staging `8c825ff` (91 frames per set, all loaded): 4.9MB mobile, 7.1MB desktop, about 11MB desktop-HD. Lighthouse still scores 99 to 100 with that payload, so the caps below are measured in bytes, not scores.
 - First-load cap: everything transferred before the first hero view is usable (HTML, CSS, JS, fonts, poster, first frames) is at most 1MB on mobile and 1.5MB on desktop. Check it with a throttled network trace.
-- Total hero ceiling: all hero frames together are at most 2MB on mobile and 3MB on desktop, after they finish loading. No frames at all on slow connections, data saver or reduced motion.
+- Total hero ceiling: all hero frames together are at most 2MB on mobile, 3MB on desktop and 3.5MB on large screens (the 1440px set, raised from 3MB on 2026-12-25 to keep all 91 frames), after they finish loading. No frames at all on slow connections, data saver or reduced motion.
 - These caps are proposed values, set 2026-12-25 and not yet tested against animation smoothness. Change them here, with the reason, if a smoother result needs more.
 - The first frame is the LCP image: `fetchpriority="high"`, never lazy. The remaining frames load progressively, after the page is usable.
 - Visitors on slow connections (saveData, 2g/3g) or with reduced motion get the poster only, with no frame download.
@@ -63,14 +63,15 @@ The logo is flat overlapping planes in violet, sky and mint. Depth comes from th
 ## Loading screen
 - A wait under 1 second shows nothing. Longer, show an indicator that reflects real progress.
 - It lifts when the first frames are ready, not on a timer. The one allowed timer is an 8 second failsafe so a failed download cannot trap a visitor. It never blocks the quote path, and visitors who cannot load the frames still reach the content.
-- Hero frames: keep every second frame and show the nearest one. Blending neighbouring frames was tried and ghosts the truck.
+- Hero frames: keep every frame and show the nearest one. Shrink the frames, not the frame count: dropping every second frame made the scroll choppy, and blending neighbouring frames ghosts the truck.
 - Skipped entirely for reduced motion and slow connections.
 
 ## Motion tokens
 - Use named durations and easings from `src/styles/global.css`; no one-off values. Feedback about 100ms, panels and reveals 200 to 300ms, the signature hero moment up to about 600ms. Entrances ease-out; keep one exit rule across the site.
-- Animate `transform` and `opacity` only. Press feedback is a small scale (0.97) with no overshoot; no squash, stretch or bounce on this site.
+- Animate `transform` and `opacity` only. Press feedback is a small scale (0.97) with no overshoot; no squash, stretch or bounce on this site. The one exception is the hero Scroll cue: its arrow bounces up to 7px, it is switched off for reduced motion, and the cue fades out once scrolling starts.
 - Do not animate things used many times a day or keyboard-driven actions. Total stagger under 500ms.
 - Anything that auto-plays for more than 5 seconds has a pause control.
+- Count-up numbers reserve their final width and put their unit on its own line, so nothing around them moves while they run.
 
 ## Distinctiveness (so it does not read as a template)
 - Each page has one thing a buyer would remember, built from real material: a real photo, a real document, a specific number from `company.ts`.

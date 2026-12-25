@@ -7,12 +7,12 @@ import sharp from 'sharp';
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const VERSION = 'v2';
-const STRIDE = 2; // keep every 2nd frame: 91 -> 46. The page cross-fades between neighbours.
+const VERSION = 'v3';
+const STRIDE = 1; // keep every frame: dropping frames made the scroll choppy, so we shrink each frame instead
 const sets = {
-  mobile: { width: 720, quality: 50 },
-  desktop: { width: 1280, quality: 65 },
-  'desktop-hd': { width: 1600, quality: 60 },
+  mobile: { width: 640, quality: 42 },
+  desktop: { width: 1200, quality: 50 },
+  'desktop-hd': { width: 1440, quality: 40 },
 };
 
 const outRoot = join('public', 'hero', VERSION);
