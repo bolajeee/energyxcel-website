@@ -28,7 +28,7 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
             <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
           </div>
           <div class="field">
-            <label for="company">Company or institution <span>(optional)</span></label>
+            <label for="company">Company <span>(optional)</span></label>
             <input id="company" name="company" type="text" autocomplete="organization" maxlength="150" />
           </div>
         </div>
@@ -225,6 +225,8 @@ const mapQuery = encodeURIComponent(`${company.address.line1}, Yaba, Lagos, Nige
   .field { margin-bottom: var(--space-3); }
   label { display: block; font-weight: 500; color: var(--navy); margin-bottom: 0.4rem; font-size: 0.975rem; }
   label span { font-weight: 400; color: var(--muted); }
+  /* Two-column rows: a label that wraps would push its input out of line with its neighbour */
+  .field-row label { white-space: nowrap; }
   input, select, textarea {
     width: 100%;
     min-height: 48px;
